@@ -1,13 +1,13 @@
-import { createPortal } from "react-dom";
+import React from 'react';
+import { createPortal } from 'react-dom';
 
-// 1. Agregamos 'tipo' a la interfaz y hacemos 'onConfirm' opcional
 interface Props {
   isOpen: boolean;
   onClose: () => void;
-  onConfirm?: () => void; // El signo ? permite usarlo como alerta simple
+  onConfirm?: () => void;
   titulo: string;
   mensaje: string;
-  tipo?: "success" | "error"; // Agregado para que TypeScript lo reconozca
+  tipo?: "success" | "error" | "warning" | "info"; // Ampliamos los tipos
   textoBoton?: string;
 }
 
@@ -19,7 +19,17 @@ const ICONOS_POR_TIPO = {
   ),
   error: (
     <svg className="w-8 h-8" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+    </svg>
+  ),
+  warning: (
+    <svg className="w-8 h-8" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
       <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+    </svg>
+  ),
+  info: (
+    <svg className="w-8 h-8" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
     </svg>
   )
 };
@@ -27,11 +37,19 @@ const ICONOS_POR_TIPO = {
 const ESTILOS_POR_TIPO = {
   success: {
     bgIcon: "bg-green-50 text-green-500",
-    btnConfirm: "bg-green-600 hover:bg-green-700 focus:ring-green-500"
+    btnConfirm: "bg-green-600 hover:bg-green-700"
   },
   error: {
     bgIcon: "bg-red-50 text-red-500",
-    btnConfirm: "bg-red-600 hover:bg-red-700 focus:ring-red-500"
+    btnConfirm: "bg-red-600 hover:bg-red-700"
+  },
+  warning: {
+    bgIcon: "bg-amber-50 text-amber-500",
+    btnConfirm: "bg-amber-500 hover:bg-amber-600"
+  },
+  info: {
+    bgIcon: "bg-blue-50 text-blue-500",
+    btnConfirm: "bg-blue-600 hover:bg-blue-700"
   }
 };
 
@@ -41,7 +59,7 @@ const ModalConfirmacion: React.FC<Props> = ({
   onConfirm, 
   titulo, 
   mensaje, 
-  tipo = "success", // Ahora TypeScript ya sabe qué es esto
+  tipo = "success", 
   textoBoton = "Aceptar" 
 }) => {
   if (!isOpen) return null;
@@ -62,7 +80,6 @@ const ModalConfirmacion: React.FC<Props> = ({
           <p className="text-sm text-gray-500">{mensaje}</p>
         </div>
         <div className="p-4 bg-gray-50 flex gap-3 justify-end">
-          {/* Solo muestra "Cancelar" si pasaste una función onConfirm */}
           {onConfirm && (
             <button onClick={onClose} className="px-4 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-200 rounded-lg transition">
               Cancelar

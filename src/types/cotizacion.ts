@@ -13,20 +13,44 @@ export interface CotizacionDetalle {
 export interface Cotizacion {
     id?: number;
     cliente_id: string | number;
-    codigo_cotizacion?: string; // Ej: COT-2026-001 (si Laravel lo genera)
+    codigo_cotizacion?: string; 
     fecha_emision: string;
     tiempo_entrega_dias: number;
-    estado: 'espera' | 'aprobado' | 'rechazado';
+    estado: 'pendiente' | 'en_proceso' | 'rechazado';
     
-    // Totales calculados automáticamente
-    costo_total_proveedores: number; 
-    precio_escala_33: number;
-    precio_escala_38: number;
-    precio_escala_43: number;
+    // --- NUEVAS VARIABLES DE MÁRGENES ---
+    margen_aplicado?: number; 
+    total_costo_base?: number; 
+    porcentaje_margen_1?: number;
+    total_margen_1?: number;
+    porcentaje_margen_2?: number;
+    total_margen_2?: number;
+    porcentaje_margen_3?: number;
+    total_margen_3?: number;
+    // ------------------------------------
     
     // Relaciones opcionales que vienen del backend
     cliente?: Cliente;
     detalles: CotizacionDetalle[];
     created_at?: string;
     updated_at?: string;
+}
+
+export interface ItemUnificado {
+  unique_id: string; // ej: "medida_material-5" o "servicio-2"
+  id: number;
+  tipo_item: 'medida_material' | 'servicio';
+  nombre: string;
+  costo_base: number;
+  proveedor_id: number;
+}
+
+export interface CotizacionDetallePolimorfico {
+  unique_id: string;
+  tipo_item: 'medida_material' | 'servicio';
+  item_id: number;
+  nombre_item: string;
+  cantidad: number;
+  costo_unitario: number;
+  subtotal_costo: number;
 }

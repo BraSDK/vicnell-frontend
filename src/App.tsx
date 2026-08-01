@@ -9,11 +9,16 @@ import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Clientes from './pages/Clientes';
 import Proveedores from './pages/Proveedores';
+import Servicios from './pages/Servicios';
+import MedidaMateriales from './pages/MedidasMateriales';
 import TipoMateriales from './pages/TiposMateriales';
 import Materiales from './pages/Materiales';
 import Cotizaciones from './pages/Cotizaciones';
+import ListadoCotizaciones from './pages/ListadoCotizaciones';
 import OrdenesTrabajo from './pages/OrdenesTrabajo';
+import DetalleOrdenTrabajo from './pages/DetalleOrdenTrabajo';
 import Inventario from './pages/Inventario';
+
 
 const App: React.FC = () => {
   // Estado para controlar la sesión globalmente
@@ -58,10 +63,15 @@ const App: React.FC = () => {
             <Route index element={<Dashboard />} />
             <Route path="clientes" element={<Clientes />} />
             <Route path="proveedores" element={<Proveedores />} />
-            <Route path="tipo-materiales" element={<TipoMateriales />} />
+            <Route path="servicios" element={<Servicios />} />
+            <Route path="medidas-materiales" element={<MedidaMateriales />} />
+            <Route path="tipos-materiales" element={<TipoMateriales />} />
             <Route path="materiales" element={<Materiales />} />
             <Route path="cotizaciones" element={<Cotizaciones />} />
-            <Route path="ordenes-trabajo" element={<OrdenesTrabajo />} />
+            <Route path="historial-cotizaciones" element={<ListadoCotizaciones />} />
+            // Ejemplo de cómo debería quedar tu Router
+            <Route path="/ordenes-trabajo" element={<OrdenesTrabajo />} />
+            <Route path="/ordenes-trabajo/:id" element={<DetalleOrdenTrabajo />} />
             <Route path="inventario" element={<Inventario />} />
           </Route>
         </Route>

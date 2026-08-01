@@ -1,45 +1,60 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
-import api from '../api/axios';
-import type { Cliente } from '../types/cliente';
-import type { ItemCatalogo } from '../types/itemCatalogo';
-import type { Cotizacion, CotizacionDetalle } from '../types/cotizacion';
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import { CotizacionService } from '../services/cotizacionService';
+import { ClienteService } from '../services/clienteService';
+import { MedidaMaterialService } from '../services/MedidaMaterialService';
+import { ServicioService } from '../services/ServicioService';
+import { ProveedorService } from '../services/proveedorService';
+import type { ItemUnificado, CotizacionDetallePolimorfico } from '../types/cotizacion';
 
 export const useCotizaciones = () => {
-  const [clientes, setClientes] = useState<Cliente[]>([]);
-  const [catalogo, setCatalogo] = useState<ItemCatalogo[]>([]);
+  const [clientes, setClientes] = useState<any[]>([]);
+  const [proveedores, setProveedores] = useState<any[]>([]);
+  const [catalogo, setCatalogo] = useState<ItemUnificado[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
 
-  // Estados de la cabecera
   const [clienteId, setClienteId] = useState<string>('');
   const [tiempoEntrega, setTiempoEntrega] = useState<number>(5);
 
-  // El "Carrito" de detalles agregados
-  const [detalles, setDetalles] = useState<CotizacionDetalle[]>([]);
-
-  // Estado para el insumo que se está seleccionando en el mini-formulario
-  const [selectedItemId, setSelectedItemId] = useState<string>('');
+  const [detalles, setDetalles] = useState<CotizacionDetallePolimorfico[]>([]);
+  const [selectedItemId, setSelectedItemId] = useState<string>(''); 
   const [cantidadInput, setCantidadInput] = useState<number>(1);
 
-  // Carga inicial en paralelo
+  // 1. Carga Inicial delegada a los Servicios
   useEffect(() => {
     const cargarDatos = async () => {
       try {
         setLoading(true);
-        const [resClientes, resCatalogo] = await Promise.all([
-          api.get<Cliente[]>('/clientes'),
-          api.get<ItemCatalogo[]>('/items-catalogo')
+        
+        // Ejecutamos los 3 servicios maestros en paralelo
+        const [listaClientes, listaMedidas, listaServicios, listaProveedores] = await Promise.all([
+          ClienteService.obtenerTodos(),
+          MedidaMaterialService.obtenerTodos(),
+          ServicioService.obtenerTodos(),
+          ProveedorService.obtenerTodos()
         ]);
 
-        const listaClientes = Array.isArray(resClientes.data) 
-          ? resClientes.data 
-          : (resClientes.data as any)?.data || [];
+        const catalogoMedidas: ItemUnificado[] = listaMedidas.map((m: any) => ({
+          unique_id: `medida_material-${m.id}`,
+          id: m.id,
+          tipo_item: 'medida_material',
+          nombre: `${m.material?.nombre || 'Material'} - ${m.dimensiones} (${m.unidad_medida})`,
+          costo_base: Number(m.costo_base),
+          proveedor_id: Number(m.proveedor_id)
+        }));
 
-        const listaCatalogo = Array.isArray(resCatalogo.data) 
-          ? resCatalogo.data 
-          : (resCatalogo.data as any)?.data || [];
+        const catalogoServicios: ItemUnificado[] = listaServicios.map((s: any) => ({
+          unique_id: `servicio-${s.id}`,
+          id: s.id,
+          tipo_item: 'servicio',
+          nombre: `${s.nombre} (${s.unidad_medida})`,
+          costo_base: Number(s.costo_base),
+          proveedor_id: Number(s.proveedor_id)
+        }));
 
         setClientes(listaClientes);
-        setCatalogo(listaCatalogo);
+        setProveedores(listaProveedores);
+        setCatalogo([...catalogoMedidas, ...catalogoServicios]);
+        
       } catch (error) {
         console.error("Error al inicializar el motor de cotizaciones:", error);
       } finally {
@@ -49,38 +64,39 @@ export const useCotizaciones = () => {
     cargarDatos();
   }, []);
 
-  // 1. FUNCIONES MEMORIZADAS CON useCallback (Evitan re-renderizar tablas y formularios)
+  // 2. Gestión del Carrito
   const agregarDetalle = useCallback(() => {
     if (!selectedItemId || cantidadInput <= 0) return;
 
-    const itemOriginal = catalogo.find(i => Number(i.id) === Number(selectedItemId));
+    const itemOriginal = catalogo.find(i => i.unique_id === selectedItemId);
     if (!itemOriginal) return;
 
     setDetalles((prevDetalles) => {
-      const existe = prevDetalles.find(d => d.items_catalogo_id === Number(itemOriginal.id));
+      const existe = prevDetalles.find(d => d.unique_id === itemOriginal.unique_id);
       
       if (existe) {
-        return prevDetalles.map(d => d.items_catalogo_id === Number(itemOriginal.id)
+        return prevDetalles.map(d => d.unique_id === itemOriginal.unique_id
           ? { 
               ...d, 
               cantidad: d.cantidad + cantidadInput, 
-              subtotal_costo: (d.cantidad + cantidadInput) * Number(d.costo_unitario) 
+              subtotal_costo: (d.cantidad + cantidadInput) * d.costo_unitario 
             }
           : d
         );
       } else {
-        const nuevoDetalle: CotizacionDetalle = {
-          items_catalogo_id: Number(itemOriginal.id),
+        const nuevoDetalle: CotizacionDetallePolimorfico = {
+          unique_id: itemOriginal.unique_id,
+          tipo_item: itemOriginal.tipo_item,
+          item_id: itemOriginal.id,          
           nombre_item: itemOriginal.nombre,
           cantidad: cantidadInput,
-          costo_unitario: Number(itemOriginal.costo_base),
-          subtotal_costo: cantidadInput * Number(itemOriginal.costo_base)
+          costo_unitario: itemOriginal.costo_base,
+          subtotal_costo: cantidadInput * itemOriginal.costo_base
         };
         return [...prevDetalles, nuevoDetalle];
       }
     });
 
-    // Resetear inputs de insumo
     setSelectedItemId('');
     setCantidadInput(1);
   }, [selectedItemId, cantidadInput, catalogo]);
@@ -89,7 +105,7 @@ export const useCotizaciones = () => {
     setDetalles((prev) => prev.filter((_, i) => i !== index));
   }, []);
 
-  // 2. MOTOR MATEMÁTICO BLINDADO CON useMemo (Solo se calcula si cambia el carrito)
+  // 3. Motor Matemático
   const costoTotalProveedores = useMemo(() => {
     return detalles.reduce((sum, d) => sum + Number(d.subtotal_costo), 0);
   }, [detalles]);
@@ -106,36 +122,39 @@ export const useCotizaciones = () => {
     return costoTotalProveedores > 0 ? costoTotalProveedores / (1 - 0.43) : 0;
   }, [costoTotalProveedores]);
 
-  // 3. ACCIÓN DE ENVÍO
+  // 4. Envío al Backend delegado a CotizacionService
   const enviarCotizacion = useCallback(async () => {
     if (!clienteId || detalles.length === 0) {
-      alert("Por favor, selecciona un cliente y agrega al menos un insumo.");
+      alert("Por favor, selecciona un cliente y agrega al menos un insumo/servicio.");
       return;
     }
 
+    const userString = localStorage.getItem('vicnell_user_data');
+    const usuarioActual = userString ? JSON.parse(userString) : null;
+
     const payload = {
       cliente_id: Number(clienteId),
-      // usuario_id: id_del_usuario_logeado (Opcional si usas Auth::id() en backend)
+      usuario_id: usuarioActual?.id ? Number(usuarioActual.id) : null,
       tiempo_entrega_dias: Number(tiempoEntrega),
-      incluye_igv: false, // O un estado si decides agregar un checkbox en la vista
-      
-      // Enviamos los porcentajes que queremos aplicar
+      incluye_igv: false, 
       porcentaje_margen_1: 33,
       porcentaje_margen_2: 38,
       porcentaje_margen_3: 43,
-
-      // Formateamos los detalles para que coincidan con la validación de Laravel
       detalles: detalles.map(d => ({
-        item_catalogo_id: d.items_catalogo_id,
-        descripcion_elemento: d.nombre_item || 'Sin descripción',
+        tipo_item: d.tipo_item, 
+        item_id: d.item_id,     
+        descripcion_elemento: d.nombre_item,
         cantidad: d.cantidad,
-        costo_unitario_proveedor: d.costo_unitario
+        costo_unitario_proveedor: d.costo_unitario,
+        subtotal_proveedor: d.subtotal_costo
       }))
     };
 
     try {
-      await api.post('/cotizaciones', payload);
-      alert("¡Cotización generada y guardada con éxito en Laravel!");
+      // Llamada limpia al servicio
+      await CotizacionService.crear(payload);
+      
+      alert("¡Cotización generada y guardada con éxito!");
       setClienteId('');
       setDetalles([]);
     } catch (error) {
@@ -145,24 +164,9 @@ export const useCotizaciones = () => {
   }, [clienteId, tiempoEntrega, detalles]);
 
   return {
-    clientes,
-    catalogo,
-    loading,
-    clienteId,
-    setClienteId,
-    tiempoEntrega,
-    setTiempoEntrega,
-    detalles,
-    selectedItemId,
-    setSelectedItemId,
-    cantidadInput,
-    setCantidadInput,
-    agregarDetalle,
-    eliminarDetalle,
-    costoTotalProveedores,
-    precioEscala33,
-    precioEscala38,
-    precioEscala43,
-    enviarCotizacion
+    clientes, proveedores, catalogo, loading, clienteId, setClienteId, tiempoEntrega, setTiempoEntrega,
+    detalles, selectedItemId, setSelectedItemId, cantidadInput, setCantidadInput,
+    agregarDetalle, eliminarDetalle, costoTotalProveedores,
+    precioEscala33, precioEscala38, precioEscala43, enviarCotizacion
   };
 };

@@ -6,8 +6,8 @@ import PanelSimuladorMargenes from '../components/cotizaciones/PanelSimuladorMar
 
 const Cotizaciones: React.FC = () => {
   const { 
-    clientes, catalogo, loading, 
-    clienteId, setClienteId, 
+    clientes, proveedores, catalogo, 
+    loading, clienteId, setClienteId, 
     tiempoEntrega, setTiempoEntrega, 
     detalles, selectedItemId, setSelectedItemId, 
     cantidadInput, setCantidadInput, 
@@ -90,6 +90,7 @@ const Cotizaciones: React.FC = () => {
           {/* Selector Modularizado */}
           <FormDetalleInsumo
             catalogo={Array.isArray(catalogo) ? catalogo : []}
+            proveedores={Array.isArray(proveedores) ? proveedores : []}
             selectedItemId={selectedItemId}
             setSelectedItemId={setSelectedItemId}
             cantidadInput={cantidadInput}
