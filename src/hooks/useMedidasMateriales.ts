@@ -1,10 +1,11 @@
 import { useState, useEffect, useCallback } from "react";
 import { MedidaMaterialService } from "../services/MedidaMaterialService";
 import { MaterialService } from "../services/MaterialService";
+import { MaquinaService } from "../services/MaquinaService";
 import { ProveedorService } from "../services/proveedorService"; // Ajusta la ruta si es necesario
 import type { MedidaMaterial, Material } from "../types/materiales";
 import type { Proveedor } from "../types/proveedor";
-
+import type { Maquina } from "../types/maquina";
 interface ModalConfigState {
   isOpen: boolean;
   titulo: string;
@@ -18,12 +19,13 @@ export const useMedidasMateriales = () => {
   const [medidas, setMedidas] = useState<MedidaMaterial[]>([]);
   const [materiales, setMateriales] = useState<Material[]>([]);
   const [proveedores, setProveedores] = useState<Proveedor[]>([]);
+  const [maquinas, setMaquinas] = useState<Maquina[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
 
-  const estadoInicialForm: MedidaMaterial = { 
-    material_id: 0, proveedor_id: 0, dimensiones: '', unidad_medida: '', costo_base: '' 
+  const estadoInicialForm: Partial<MedidaMaterial> = { 
+    material_id: 0, proveedor_id: 0, ancho_cm: 0, alto_cm: 0, maquina_id: null, unidad_medida: '', pdf_corte_base: null 
   };
-  const [formData, setFormData] = useState<MedidaMaterial>(estadoInicialForm);
+  const [formData, setFormData] = useState<Partial<MedidaMaterial>>(estadoInicialForm);
 
   const [modalConfig, setModalConfig] = useState<ModalConfigState>({
     isOpen: false, titulo: "", mensaje: "", tipo: "success",
@@ -34,14 +36,16 @@ export const useMedidasMateriales = () => {
   const cargarDatos = useCallback(async () => {
     try {
       setLoading(true);
-      const [dataMedidas, dataMateriales, dataProveedores] = await Promise.all([
+      const [dataMedidas, dataMateriales, dataProveedores, dataMaquinas] = await Promise.all([
         MedidaMaterialService.obtenerTodos(),
         MaterialService.obtenerTodos(),
-        ProveedorService.obtenerTodos()
+        ProveedorService.obtenerTodos(),
+        MaquinaService.obtenerTodas()
       ]);
       setMedidas(dataMedidas);
       setMateriales(dataMateriales);
       setProveedores(dataProveedores);
+      setMaquinas(dataMaquinas);
     } catch (error) {
       console.error("Error al obtener datos:", error);
     } finally {
@@ -61,13 +65,37 @@ export const useMedidasMateriales = () => {
   const guardarMedida = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
+      // Convertimos formData a FormData nativo para enviar el PDF
+      const payload = new FormData();
+      
+      payload.append('material_id', String(formData.material_id));
+      payload.append('proveedor_id', String(formData.proveedor_id));
+      payload.append('ancho_cm', String(formData.ancho_cm));
+      payload.append('alto_cm', String(formData.alto_cm));
+      payload.append('unidad_medida', String(formData.unidad_medida));
+      payload.append('costo_base', String(formData.costo_base));
+
+      if (formData.maquina_id) {
+        payload.append('maquina_id', String(formData.maquina_id));
+      }
+
+      // CORRECCIÓN: Le decimos a TS que ignore la comprobación de tipo aquí
+      if ((formData.pdf_corte_base as any) instanceof File) {
+        payload.append('pdf_corte_base', formData.pdf_corte_base as any);
+      }
+
       if (formData.id) {
-        await MedidaMaterialService.actualizar(formData.id, formData);
+        // En Laravel, a veces las peticiones PUT con FormData fallan, 
+        // una buena práctica es enviar POST y añadir _method = PUT
+        payload.append('_method', 'PUT'); 
+        
+        await MedidaMaterialService.actualizar(formData.id, payload);
         setModalConfig({ isOpen: true, titulo: "¡Actualizada!", mensaje: "Medida actualizada con éxito.", tipo: "success" });
       } else {
-        await MedidaMaterialService.crear(formData);
+        await MedidaMaterialService.crear(payload);
         setModalConfig({ isOpen: true, titulo: "¡Registrada!", mensaje: "Medida guardada correctamente.", tipo: "success" });
       }
+      
       await cargarDatos();
       setFormData(estadoInicialForm);
     } catch (error) {
@@ -76,7 +104,7 @@ export const useMedidasMateriales = () => {
       throw error;
     }
   };
-
+  
   const confirmarEliminacion = (id: number) => {
       setModalConfig({
         isOpen: true,
@@ -113,7 +141,7 @@ export const useMedidasMateriales = () => {
     };
 
   return {
-    medidas, materiales, proveedores, loading, formData, setFormData, estadoInicialForm,
+    medidas, materiales, proveedores, maquinas, loading, formData, setFormData, estadoInicialForm,
     modalConfig, setModalConfig, cerrarModal,
     handleInputChange, guardarMedida, confirmarEliminacion
   };

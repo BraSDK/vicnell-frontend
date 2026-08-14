@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pencil, Trash2, Ruler } from 'lucide-react';
+import { Pencil, Trash2, Ruler, FileText, FileCheck } from 'lucide-react';
 import type { MedidaMaterial } from '../../types/materiales';
 
 interface Props {
@@ -7,9 +7,17 @@ interface Props {
   loading: boolean;
   onEditar: (medida: MedidaMaterial) => void;
   onEliminar: (id: number) => void;
+  onVerPdf: (rutaArchivo: string) => void;
 }
 
-const TablaMedidas: React.FC<Props> = ({ medidas, loading, onEditar, onEliminar }) => {
+const TablaMedidas: React.FC<Props> = ({ medidas, loading, onEditar, onEliminar, onVerPdf }) => {
+  // Función auxiliar para obtener la URL completa del PDF
+  const obtenerUrlPdf = (rutaRelativa: string) => {
+    // Reemplaza "http://localhost:8000" por la URL base de tu API o usa variables de entorno
+    // Ej: return `${import.meta.env.VITE_API_URL?.replace('/api', '')}/storage/${rutaRelativa}`;
+    return `http://localhost:8000/storage/${rutaRelativa}`;
+  };
+
   if (loading) {
     return (
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-12 text-center text-gray-500 animate-pulse">
@@ -38,7 +46,7 @@ const TablaMedidas: React.FC<Props> = ({ medidas, loading, onEditar, onEliminar 
             <tr className="bg-gray-50 border-b border-gray-200 text-xs font-semibold uppercase text-gray-500 tracking-wider">
               <th className="p-4">Material</th>
               <th className="p-4">Proveedor</th>
-              <th className="p-4">Medida / Unidad</th>
+              <th className="p-4">Dimensiones / Unidad</th>
               <th className="p-4 text-right">Costo Base (S/.)</th>
               <th className="p-4 text-center">Acciones</th>
             </tr>
@@ -52,23 +60,46 @@ const TablaMedidas: React.FC<Props> = ({ medidas, loading, onEditar, onEliminar 
                 </td>
                 <td className="p-4 text-gray-600">{medida.proveedor?.razon_social}</td>
                 <td className="p-4">
-                  <span className="font-medium text-gray-800">{medida.dimensiones}</span>
-                  <span className="text-gray-500 ml-1">({medida.unidad_medida})</span>
+                  <div className="flex items-center gap-2">
+                    <span className="font-medium text-gray-800">
+                      {medida.ancho_cm} x {medida.alto_cm} cm
+                    </span>
+                    <span className="text-gray-500">({medida.unidad_medida})</span>
+                    
+                    {/* Pequeño indicador de que existe el archivo (opcional ya que ahora hay botón) */}
+                    {medida.pdf_corte_base && (
+                      <span title="Plano adjunto" className="text-emerald-500">
+                        <FileCheck size={16} />
+                      </span>
+                    )}
+                  </div>
                 </td>
                 <td className="p-4 font-mono font-bold text-gray-900 text-right">
                   {Number(medida.costo_base).toFixed(2)}
                 </td>
                 <td className="p-4 flex justify-center gap-2 mt-2">
+                  
+                  {/* NUEVO BOTÓN: Ver PDF */}
+                  {medida.pdf_corte_base && typeof medida.pdf_corte_base === 'string' && (
+                  <button 
+                    onClick={() => onVerPdf(medida.pdf_corte_base as string)} // <--- NUEVO
+                    className="p-1.5 text-emerald-600 hover:bg-emerald-100 rounded transition flex items-center justify-center"
+                    title="Ver plano de corte"
+                  >
+                    <FileText size={16} />
+                  </button>
+                )}
+
                   <button 
                     onClick={() => onEditar(medida)}
-                    className="p-1.5 text-blue-600 hover:bg-blue-100 rounded transition"
+                    className="p-1.5 text-blue-600 hover:bg-blue-100 rounded transition flex items-center justify-center"
                     title="Editar"
                   >
                     <Pencil size={16} />
                   </button>
                   <button 
                     onClick={() => medida.id && onEliminar(medida.id)}
-                    className="p-1.5 text-red-500 hover:bg-red-100 rounded transition"
+                    className="p-1.5 text-red-500 hover:bg-red-100 rounded transition flex items-center justify-center"
                     title="Eliminar"
                   >
                     <Trash2 size={16} />

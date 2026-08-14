@@ -1,3 +1,6 @@
+import type { Proveedor } from './proveedor';
+import type { Maquina } from './maquina';
+
 export interface TipoMaterial {
   id?: number;
   nombre: string;
@@ -14,9 +17,20 @@ export interface MedidaMaterial {
   id?: number;
   material_id: number;
   proveedor_id: number;
-  dimensiones: string;
+  
+  // Nuevos campos matemáticos y de archivos
+  ancho_cm: number; // <-- Vuelve a ser number
+  alto_cm: number;  // <-- Vuelve a ser number
+  maquina_id?: number | null;
+  
+  // El PDF puede ser el string de la BD, un archivo File nuevo o nulo
+  pdf_corte_base?: string | File | null; 
+  
   unidad_medida: string;
   costo_base: string | number;
-  material?: Material; // Relación
-  proveedor?: any; // Puedes importar tu interfaz Proveedor aquí
+  
+  // Relaciones
+  material?: Material;
+  proveedor?: Proveedor; 
+  maquina?: Maquina;
 }

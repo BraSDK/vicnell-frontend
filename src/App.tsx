@@ -13,6 +13,7 @@ import Servicios from './pages/Servicios';
 import MedidaMateriales from './pages/MedidasMateriales';
 import TipoMateriales from './pages/TiposMateriales';
 import Materiales from './pages/Materiales';
+import Maquinas from './pages/Maquinas';
 import Cotizaciones from './pages/Cotizaciones';
 import ListadoCotizaciones from './pages/ListadoCotizaciones';
 import OrdenesTrabajo from './pages/OrdenesTrabajo';
@@ -67,6 +68,7 @@ const App: React.FC = () => {
             <Route path="medidas-materiales" element={<MedidaMateriales />} />
             <Route path="tipos-materiales" element={<TipoMateriales />} />
             <Route path="materiales" element={<Materiales />} />
+            <Route path="maquinas" element={<Maquinas />} />
             <Route path="cotizaciones" element={<Cotizaciones />} />
             <Route path="historial-cotizaciones" element={<ListadoCotizaciones />} />
             // Ejemplo de cómo debería quedar tu Router

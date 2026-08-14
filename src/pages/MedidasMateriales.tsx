@@ -3,16 +3,20 @@ import { useMedidasMateriales } from '../hooks/useMedidasMateriales';
 import TablaMedidas from '../components/medidasMateriales/TablaMedidas';
 import DrawerMedida from '../components/medidasMateriales/DrawerMedida';
 import ModalConfirmacion from '../components/ui/ModalConfirmacion';
+import CalculadoraCortes from '../components/shared/calculadora/CalculadoraCortes';
+import ModalVisorPdf from '../components/ui/ModalVisorPdf';
 import { Plus } from 'lucide-react';
 
 const MedidasMateriales: React.FC = () => {
   const { 
-    medidas, materiales, proveedores, loading, formData, setFormData, estadoInicialForm,
+    medidas, materiales, proveedores, maquinas,
+    loading, formData, setFormData, estadoInicialForm,
     handleInputChange, guardarMedida,
     modalConfig, cerrarModal, confirmarEliminacion
   } = useMedidasMateriales();
 
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
+  const [isCalculadoraOpen, setIsCalculadoraOpen] = useState<boolean>(false);
 
   const abrirParaCrear = () => {
     setFormData(estadoInicialForm);
@@ -31,6 +35,34 @@ const MedidasMateriales: React.FC = () => {
     } catch (error) {
       // Manejado en el hook
     }
+  };
+
+  // Nuevos estados para el Visor PDF
+  const [visorPdf, setVisorPdf] = useState<{ isOpen: boolean; url: string | null }>({
+    isOpen: false,
+    url: null,
+  });
+
+  // Función auxiliar (Asegúrate de ajustar la IP/Puerto de tu Laravel)
+  const obtenerUrlPdf = (rutaRelativa: string) => {
+    return `http://localhost:8000/storage/${rutaRelativa}`;
+  };
+
+  const abrirVisorPdf = (rutaRelativa: string) => {
+    setVisorPdf({
+      isOpen: true,
+      url: obtenerUrlPdf(rutaRelativa)
+    });
+  };
+
+  const handleGuardarCalculo = (archivoPdf: File, metricas: any, parametrosBase: any) => {
+    setFormData((prev: any) => ({
+      ...prev,
+      ancho_cm: parametrosBase.pliegoAncho, // Autocompletamos con lo que usó en la calculadora
+      alto_cm: parametrosBase.pliegoAlto,
+      pdf_corte_base: archivoPdf // Guardamos el archivo binario en el estado del formulario
+    }));
+    setIsCalculadoraOpen(false);
   };
 
   return (
@@ -55,6 +87,7 @@ const MedidasMateriales: React.FC = () => {
         loading={loading} 
         onEditar={abrirParaEditar}
         onEliminar={confirmarEliminacion}
+        onVerPdf={abrirVisorPdf}
       />
 
       <DrawerMedida
@@ -63,8 +96,23 @@ const MedidasMateriales: React.FC = () => {
         formData={formData}
         materiales={materiales}
         proveedores={proveedores}
+        maquinas={maquinas}
         handleInputChange={handleInputChange}
         onSubmit={handleGuardar}
+        onOpenCalculadora={() => setIsCalculadoraOpen(true)}
+      />
+
+      <CalculadoraCortes 
+        isOpen={isCalculadoraOpen}
+        onClose={() => setIsCalculadoraOpen(false)}
+        onGuardarCorte={handleGuardarCalculo}
+      />
+
+      {/* AÑADIMOS EL MODAL VISOR AL FINAL */}
+      <ModalVisorPdf 
+        isOpen={visorPdf.isOpen}
+        onClose={() => setVisorPdf({ isOpen: false, url: null })}
+        pdfUrl={visorPdf.url}
       />
 
       <ModalConfirmacion 

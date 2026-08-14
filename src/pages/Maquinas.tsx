@@ -1,0 +1,84 @@
+import React, { useState } from 'react';
+import { Plus } from 'lucide-react';
+import { useMaquinas } from '../hooks/useMaquinas';
+import TablaMaquinas from '../components/maquinas/TablaMaquinas';
+import DrawerMaquina from '../components/maquinas/DrawerMaquina';
+import ModalConfirmacion from '../components/ui/ModalConfirmacion';
+
+const Maquinas: React.FC = () => {
+  const { 
+    maquinas, proveedores, loading, formData, setFormData, estadoInicialForm,
+    handleInputChange, guardarMaquina, modalConfig, cerrarModal, confirmarEliminacion
+  } = useMaquinas();
+
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+
+  const abrirParaCrear = () => {
+    setFormData(estadoInicialForm);
+    setIsDrawerOpen(true);
+  };
+
+  const abrirParaEditar = (maquina: any) => {
+    // Asegurar que los booleanos se traten correctamente al editar
+    setFormData({
+      ...maquina,
+      requiere_placas: Boolean(maquina.requiere_placas)
+    });
+    setIsDrawerOpen(true);
+  };
+
+  const handleGuardar = async (e: React.FormEvent) => {
+    try {
+      await guardarMaquina(e);
+      setIsDrawerOpen(false);
+    } catch (error) {
+      // Manejado en el hook
+    }
+  };
+
+  return (
+    <div className="fade-in space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+        <div>
+          <h2 className="text-2xl font-bold text-gray-900 tracking-tight">Directorio de Máquinas</h2>
+          <p className="text-gray-500 text-sm mt-0.5">Gestiona los equipos de producción, sus formatos y costos operativos.</p>
+        </div>
+        <button
+          onClick={abrirParaCrear}
+          className="btn-primary px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm flex items-center gap-2"
+        >
+          <Plus size={18} />
+          <span>Nueva Máquina</span>
+        </button>
+      </div>
+
+      <TablaMaquinas 
+        maquinas={maquinas} 
+        loading={loading} 
+        onEditar={abrirParaEditar}
+        onEliminar={confirmarEliminacion}
+      />
+
+      <DrawerMaquina
+        isOpen={isDrawerOpen}
+        onClose={() => setIsDrawerOpen(false)}
+        formData={formData}
+        proveedores={proveedores}
+        handleInputChange={handleInputChange}
+        onSubmit={handleGuardar}
+      />
+
+      <ModalConfirmacion 
+        isOpen={modalConfig.isOpen}
+        titulo={modalConfig.titulo}
+        mensaje={modalConfig.mensaje}
+        tipo={modalConfig.tipo}
+        onClose={cerrarModal}
+        onConfirm={modalConfig.onConfirm}
+        textoBoton={modalConfig.textoBoton}
+      />
+    </div>
+  );
+};
+
+export default Maquinas;
