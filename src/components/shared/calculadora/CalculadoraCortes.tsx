@@ -2,7 +2,8 @@ import React from 'react';
 import CalculadoraControles from './CalculadoraControles';
 import CalculadoraLienzo from './CalculadoraLienzo';
 import { createPortal } from 'react-dom';
-import { useCalculadora } from '../../../hooks/useCalculadora'; // <-- Importamos nuestro nuevo hook
+import { useCalculadora } from '../../../hooks/useCalculadora';
+import { useFormatosCorte } from '../../../hooks/useFormatosCorte';
 
 interface Props {
   isOpen: boolean;
@@ -14,8 +15,10 @@ interface Props {
 const CalculadoraCortes: React.FC<Props> = ({ isOpen, onClose, onGuardarCorte }) => {
   // Extraemos toda la lógica desde nuestro custom hook
   const { 
-    lienzoRef, isExporting, parametros, handleInputChange, calculoCorte, generarYEnviarPDF 
+    lienzoRef, isExporting, parametros, handleInputChange, seleccionarFormato, calculoCorte, generarYEnviarPDF 
   } = useCalculadora(onGuardarCorte, onClose);
+
+  const { todosPliegos, todosCortes } = useFormatosCorte();
 
   const FACTOR_ESCALA = 4; 
 
@@ -27,9 +30,12 @@ const CalculadoraCortes: React.FC<Props> = ({ isOpen, onClose, onGuardarCorte })
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl flex overflow-hidden h-[85vh]">
         
         <CalculadoraControles 
-          parametros={parametros} 
-          onChange={handleInputChange} 
-          onClose={onClose} 
+          parametros={parametros}
+          pliegos={todosPliegos}
+          cortes={todosCortes}
+          onChange={handleInputChange}
+          onSelectFormato={seleccionarFormato}
+          onClose={onClose}
         />
 
         {/* ÁREA DE VISUALIZACIÓN */}

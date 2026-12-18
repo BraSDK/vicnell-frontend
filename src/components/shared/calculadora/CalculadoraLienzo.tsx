@@ -8,19 +8,24 @@ interface Props {
 
 // Usamos forwardRef para pasar la referencia del div al componente padre (html2canvas lo necesita)
 const CalculadoraLienzo = forwardRef<HTMLDivElement, Props>(({ parametros, calculoCorte, factorEscala }, ref) => {
+  const callePx = parametros.calle * factorEscala;
+  const principal = calculoCorte?.principal;
+  const extra = calculoCorte?.extra;
+
   return (
-    <div className="flex-1 flex items-center justify-center overflow-auto rounded-xl border border-gray-300 bg-white/50 pattern-grid">
+    <div className="flex-1 flex items-center justify-center overflow-auto rounded-xl border border-gray-300 bg-white/50 pattern-grid p-4">
       
       {/* EL LIENZO QUE SE FOTOGRAFÍA (AQUÍ EVITAMOS CLASES DE COLOR DE TAILWIND) */}
       <div 
         ref={ref} 
-        className="relative flex flex-wrap content-start"
+        className="relative"
         style={{ 
+          boxSizing: 'content-box', // Evita que el borde de 2px reste espacio interno
           width: parametros.pliegoAncho * factorEscala, 
           height: parametros.pliegoAlto * factorEscala,
           paddingTop: parametros.pinza * factorEscala,
-          backgroundColor: '#ffffff', // Forzamos HEX blanco
-          border: '2px solid #1e293b' // Forzamos HEX en el borde
+          backgroundColor: '#ffffff',
+          border: '2px solid #1e293b'
         }}
       >
         {/* Zona de la Pinza */}
@@ -29,40 +34,88 @@ const CalculadoraLienzo = forwardRef<HTMLDivElement, Props>(({ parametros, calcu
             className="absolute top-0 left-0 right-0 flex items-center justify-center"
             style={{ 
               height: parametros.pinza * factorEscala,
-              backgroundColor: 'rgba(239, 68, 68, 0.2)' // rgba equivalente a bg-red-500/20
+              backgroundColor: 'rgba(239, 68, 68, 0.2)'
             }}
           >
             <span 
               className="text-[10px] font-bold" 
-              style={{ color: '#b91c1c' }} /* Equivalente a text-red-700 */
+              style={{ color: '#b91c1c' }}
             >
               ZONA DE PINZA ({parametros.pinza}cm)
             </span>
           </div>
         )}
 
-        {/* Rectángulos de corte */}
-        {calculoCorte && Array.from({ length: calculoCorte.total }).map((_, i) => (
-          <div 
-            key={i} 
-            className="flex flex-col items-center justify-center"
+        {/* Contenedor de bloques de corte (Principal + Sobrante rotado) */}
+        {calculoCorte && principal && (
+          <div
             style={{
-              width: (calculoCorte.corteUsadoAncho * factorEscala),
-              height: (calculoCorte.corteUsadoAlto * factorEscala),
-              marginRight: parametros.calle * factorEscala,
-              marginBottom: parametros.calle * factorEscala,
-              backgroundColor: 'rgba(239, 246, 255, 0.5)', // equivalente a bg-blue-50/50
-              border: '1px solid #60a5fa' // equivalente a border-blue-400
+              display: 'flex',
+              flexDirection: extra?.ubicacion === 'derecha' ? 'row' : 'column',
+              gap: callePx,
             }}
           >
-            <span 
-              className="text-[10px] font-semibold leading-tight"
-              style={{ color: '#1e40af' }} /* Equivalente a text-blue-800 */
+            {/* BLOQUE PRINCIPAL (39 cortes verticales en azul) */}
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: `repeat(${principal.cols}, ${principal.ancho * factorEscala}px)`,
+                gap: callePx,
+              }}
             >
-              {parametros.corteAncho}x{parametros.corteAlto}
-            </span>
+              {Array.from({ length: principal.cantidad }).map((_, i) => (
+                <div 
+                  key={`p-${i}`} 
+                  className="flex flex-col items-center justify-center overflow-hidden"
+                  style={{
+                    width: principal.ancho * factorEscala,
+                    height: principal.alto * factorEscala,
+                    backgroundColor: 'rgba(239, 246, 255, 0.6)',
+                    border: '1px solid #60a5fa'
+                  }}
+                >
+                  <span 
+                    className="text-[9px] font-semibold leading-tight whitespace-nowrap"
+                    style={{ color: '#1e40af' }}
+                  >
+                    {principal.ancho}x{principal.alto}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            {/* BLOQUE SOBRANTE EN HORIZONTAL (2 cortes de 29.7x5 en verde) */}
+            {extra && extra.cantidad > 0 && (
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: `repeat(${extra.cols}, ${extra.ancho * factorEscala}px)`,
+                  gap: callePx,
+                }}
+              >
+                {Array.from({ length: extra.cantidad }).map((_, i) => (
+                  <div 
+                    key={`e-${i}`} 
+                    className="flex flex-col items-center justify-center overflow-hidden"
+                    style={{
+                      width: extra.ancho * factorEscala,
+                      height: extra.alto * factorEscala,
+                      backgroundColor: 'rgba(236, 253, 245, 0.85)',
+                      border: '1px solid #10b981'
+                    }}
+                  >
+                    <span 
+                      className="text-[9px] font-semibold leading-tight whitespace-nowrap"
+                      style={{ color: '#065f46' }}
+                    >
+                      {extra.ancho}x{extra.alto}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
-        ))}
+        )}
       </div>
       
     </div>

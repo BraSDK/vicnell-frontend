@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { ProveedorService } from '../services/proveedorService';
-
+import { soloDigitos, validarRuc, validarTelefonoPeru } from '../utils/validacionesInput';
 interface ModalConfigState {
   isOpen: boolean;
   titulo: string;
@@ -53,11 +53,43 @@ export const useProveedores = () => {
 
   const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
+
+    if (name === 'ruc') {
+      setFormData((prev: any) => ({ ...prev, ruc: soloDigitos(value, 11) }));
+      return;
+    }
+
+    if (name === 'telefono') {
+      setFormData((prev: any) => ({ ...prev, telefono: soloDigitos(value, 9) }));
+      return;
+    }
+
     setFormData((prev: any) => ({ ...prev, [name]: value }));
   }, []);
 
-  const guardarProveedor = async (e: React.FormEvent) => {
+  const guardarProveedor = async (e: React.FormEvent): Promise<boolean> => {
     e.preventDefault();
+
+    if (!validarRuc(formData.ruc)) {
+      setModalConfig({
+        isOpen: true,
+        titulo: 'RUC inválido',
+        mensaje: 'El número de RUC debe tener exactamente 11 dígitos.',
+        tipo: 'error',
+      });
+      return false;
+    }
+
+    if (!validarTelefonoPeru(formData.telefono)) {
+      setModalConfig({
+        isOpen: true,
+        titulo: 'Teléfono inválido',
+        mensaje: 'El teléfono debe tener 9 dígitos y empezar con 9.',
+        tipo: 'error',
+      });
+      return false;
+    }
+
     try {
       if (formData.id) {
         // Edición
@@ -81,6 +113,7 @@ export const useProveedores = () => {
       
       await cargarProveedores(); 
       setFormData(estadoInicial);
+      return true;
     } catch (error) {
       console.error('Error al guardar el proveedor:', error);
       setModalConfig({
@@ -89,6 +122,7 @@ export const useProveedores = () => {
         mensaje: "Hubo un problema al procesar el registro.",
         tipo: "error",
       });
+      return false;
     }
   };
 

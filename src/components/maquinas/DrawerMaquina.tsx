@@ -10,10 +10,13 @@ interface Props {
   formData: Maquina;
   proveedores: Proveedor[];
   handleInputChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void;
+  toggleTipoPlaca: (tipo: string, activo: boolean) => void;
+  actualizarCostoPlaca: (tipo: string, costo: number) => void;
+  agregarPlacaPersonalizada: (tipo: string) => void;
   onSubmit: (e: React.FormEvent) => void;
 }
 
-const DrawerMaquina: React.FC<Props> = ({ isOpen, onClose, formData, proveedores, handleInputChange, onSubmit }) => {
+const DrawerMaquina: React.FC<Props> = ({ isOpen, onClose, formData, proveedores, handleInputChange, toggleTipoPlaca, actualizarCostoPlaca, onSubmit }) => {
   if (!isOpen) return null;
 
   return createPortal(
@@ -69,10 +72,43 @@ const DrawerMaquina: React.FC<Props> = ({ isOpen, onClose, formData, proveedores
                 <input type="checkbox" id="requiere_placas" name="requiere_placas" checked={Boolean(formData.requiere_placas)} onChange={handleInputChange} className="w-4 h-4 text-blue-600 rounded border-gray-300" />
                 <label htmlFor="requiere_placas" className="text-sm font-medium text-gray-700">Esta máquina requiere placas CTP</label>
               </div>
+
               {formData.requiere_placas && (
-                <div className="fade-in">
-                  <label className="block text-xs font-semibold text-gray-600 mb-1">Costo Total por Juego de Placas (S/.) *</label>
-                  <input type="number" step="0.01" name="costo_por_placa" value={formData.costo_por_placa || ''} onChange={handleInputChange} required className="w-full px-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-lg" placeholder="0.00" />
+                <div className="space-y-3 pl-3 border-l-2 border-blue-200 fade-in">
+                  {['CMYK (Color)', 'Blanco y Negro'].map((tipo) => {
+                    const placaActiva = formData.placas?.find((p) => p.tipo === tipo);
+                    return (
+                      <div key={tipo} className="bg-gray-50 p-3 rounded-lg border border-gray-200 space-y-2">
+                        <label className="flex items-center gap-2 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(placaActiva)}
+                            onChange={(e) => toggleTipoPlaca(tipo, e.target.checked)}
+                            className="w-4 h-4 text-blue-600 rounded border-gray-300"
+                          />
+                          <span className="text-sm font-semibold text-gray-800">{tipo}</span>
+                        </label>
+
+                        {placaActiva && (
+                          <div className="pt-1 fade-in">
+                            <label className="block text-xs font-semibold text-gray-600 mb-1">
+                              Costo Juego de Placas — {tipo} (S/.) *
+                            </label>
+                            <input
+                              type="number"
+                              step="0.01"
+                              min="0"
+                              value={placaActiva.costo || ''}
+                              onChange={(e) => actualizarCostoPlaca(tipo, parseFloat(e.target.value) || 0)}
+                              required
+                              className="w-full px-3 py-1.5 text-sm bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600"
+                              placeholder="0.00"
+                            />
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </div>

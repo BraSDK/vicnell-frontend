@@ -8,4 +8,7 @@ export interface Cliente {
     direccion: string
     created_at?: string;
     updated_at?: string;
+    margen_1?: number | null;
+    margen_2?: number | null;
+    margen_3?: number | null;
 }

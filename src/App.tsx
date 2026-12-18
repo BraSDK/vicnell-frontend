@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 
+import api from './api/axios';
 import Layout from './components/Layout';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 
@@ -28,11 +29,28 @@ const App: React.FC = () => {
 
   // Al abrir la página, verificamos si ya existe una sesión en localStorage
   useEffect(() => {
-    const token = localStorage.getItem('vicnell_auth_token');
-    if (token) {
-      setIsAuthenticated(true);
-    }
-    setLoadingSession(false);
+    const verificarSesion = async () => {
+      const token = localStorage.getItem('vicnell_auth_token');
+
+      if (!token) {
+        setIsAuthenticated(false);
+        setLoadingSession(false);
+        return;
+      }
+
+      try {
+        await api.get('/me');
+        setIsAuthenticated(true);
+      } catch (error) {
+        localStorage.removeItem('vicnell_auth_token');
+        localStorage.removeItem('vicnell_user_data');
+        setIsAuthenticated(false);
+      } finally {
+        setLoadingSession(false);
+      }
+    };
+
+    verificarSesion();
   }, []);
 
   // Función que se dispara cuando el Login es exitoso

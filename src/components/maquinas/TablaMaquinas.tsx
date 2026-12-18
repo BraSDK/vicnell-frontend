@@ -9,6 +9,34 @@ interface Props {
   onEliminar: (id: number) => void;
 }
 
+
+// 1. Agrega este micro-componente arriba de TablaMaquinas (mismo estilo compacto de tus badges)
+const PlacasCell: React.FC<{ maq: Maquina }> = ({ maq }) => {
+  if (!maq.requiere_placas || !maq.placas?.length) {
+    return <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-gray-100 text-gray-600">No</span>;
+  }
+
+  return (
+    <div className="inline-flex items-center justify-center gap-1.5">
+      {maq.placas.map((p, i) => {
+        const esColor = /cmyk|color/i.test(p.tipo);
+        const esBN = /blanco|negro/i.test(p.tipo);
+        const estilo = esColor
+          ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+          : esBN
+          ? 'bg-slate-100 text-slate-700 border-slate-300'
+          : 'bg-purple-50 text-purple-700 border-purple-200';
+
+        return (
+          <span key={p.id || i} className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${estilo}`}>
+            {esColor ? 'CMYK' : esBN ? 'B/N' : p.tipo} · S/. {Number(p.costo).toFixed(2)}
+          </span>
+        );
+      })}
+    </div>
+  );
+};
+
 const TablaMaquinas: React.FC<Props> = ({ maquinas, loading, onEditar, onEliminar }) => {
   if (loading) {
     return (
@@ -55,12 +83,7 @@ const TablaMaquinas: React.FC<Props> = ({ maquinas, loading, onEditar, onElimina
                   {maq.formato_max_ancho} x {maq.formato_max_alto}
                 </td>
                 <td className="px-6 py-4 text-gray-900 font-medium text-right">S/. {Number(maq.costo_por_millar).toFixed(2)}</td>
-                <td className="px-6 py-4 text-center">
-                  {maq.requiere_placas 
-                    ? <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700">Sí (S/. {Number(maq.costo_por_placa).toFixed(2)})</span>
-                    : <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-gray-100 text-gray-600">No</span>
-                  }
-                </td>
+                <td className="px-6 py-4 text-center"><PlacasCell maq={maq} /></td>
                 <td className="px-6 py-4">
                   <div className="flex items-center justify-center gap-2">
                     <button onClick={() => onEditar(maq)} className="p-1.5 text-gray-400 hover:text-blue-600 bg-white border border-gray-200 rounded-lg shadow-sm hover:border-blue-200"><Edit2 size={14} /></button>

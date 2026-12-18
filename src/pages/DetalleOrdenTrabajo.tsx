@@ -2,6 +2,7 @@ import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Clock, Package, CheckCircle2 } from 'lucide-react';
 import { useDetalleOrdenTrabajo } from '../hooks/useDetalleOrdenTrabajo';
+import TablaEntregasPorItem from '../components/ordenesTrabajo/TablaEntregasPorItem';
 import TablaSeguimientoOT from '../components/ordenesTrabajo/TablaSeguimientoOT';
 import DrawerGestionOT from '../components/ordenesTrabajo/DrawerGestionOT';
 import ModalConfirmacion from '../components/ui/ModalConfirmacion';
@@ -13,7 +14,9 @@ const DetalleOrdenTrabajo: React.FC = () => {
   const { 
     ordenes, loading, resumen, clienteNombre, codigoCotizacion,
       isDrawerOpen, otSeleccionada, abrirDrawerOT, cerrarDrawerOT,
-      solicitarActualizacionOT, ejecutarActualizacionOT, modalConfirmacion, cerrarModalConfirmacion
+      solicitarActualizacionOT, ejecutarActualizacionOT, 
+      actualizarEntregaDetalle,
+      modalConfirmacion, cerrarModalConfirmacion
     } = useDetalleOrdenTrabajo(id);
 
   if (loading) {
@@ -79,12 +82,21 @@ const DetalleOrdenTrabajo: React.FC = () => {
         )}
       </div>
 
+      {/* BLOQUE 2: DETALLE INDIVIDUAL POR MATERIAL / SERVICIO / MÁQUINA */}
+      {ordenes.length > 0 && (
+        <TablaEntregasPorItem
+          ordenes={ordenes}
+          onActualizarEntregaDetalle={actualizarEntregaDetalle}
+        />
+      )}
+
       {/* Insertamos el Drawer al final */}
       <DrawerGestionOT
         isOpen={isDrawerOpen}
         onClose={cerrarDrawerOT}
         otSeleccionada={otSeleccionada}
         onActualizarEstado={solicitarActualizacionOT}
+        onActualizarEntregaDetalle={actualizarEntregaDetalle}
       />
 
       <ModalConfirmacion 

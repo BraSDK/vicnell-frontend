@@ -73,23 +73,27 @@ export const useDetalleOrdenTrabajo = (cotizacionId: string | undefined) => {
     setModalConfirmacion(prev => ({ ...prev, isOpen: false }));
   };
 
-  const actualizarEstadoOT = async (id: number, estado: string) => {
+  const actualizarEntregaDetalle = async (
+    detalleId: number,
+    nuevoEstado: 'pendiente' | 'entregado'
+  ) => {
     try {
-      // 1. Llamamos al backend para actualizar
-      await OrdenTrabajoService.actualizarEstado(id, estado);
-      
-      // 2. Cerramos el cajón flotante
-      cerrarDrawerOT();
-      
-      // 3. Refrescamos los datos para que el UI (tarjetas y tabla) reaccione
-      await cargarOrdenes(); 
-      
-      // Opcional: Aquí podrías disparar un toast de éxito si usas react-hot-toast o sonner
-      // toast.success("Orden marcada como pagada");
-      
+      const response = await OrdenTrabajoService.actualizarEntregaDetalle(
+        detalleId,
+        nuevoEstado
+      );
+      const otActualizada = response.data;
+
+      // 1. Actualiza la fila en la tabla sin volver a pedir toda la lista
+      setOrdenes((prev) =>
+        prev.map((ot) => (ot.id === otActualizada.id ? otActualizada : ot))
+      );
+
+      // 2. Actualiza la OT abierta dentro del Drawer en tiempo real
+      setOtSeleccionada(otActualizada);
     } catch (error) {
-      console.error(`Error al actualizar OT ${id}:`, error);
-      alert("Hubo un problema al intentar actualizar el estado.");
+      console.error(`Error al actualizar entrega del detalle ${detalleId}:`, error);
+      alert("Hubo un problema al actualizar el estado de entrega del ítem.");
     }
   };
 
@@ -134,6 +138,7 @@ export const useDetalleOrdenTrabajo = (cotizacionId: string | undefined) => {
     resumen,
     clienteNombre: ordenes[0]?.cotizacion?.cliente?.razon_social || 'Cargando...',
     codigoCotizacion: ordenes[0]?.cotizacion?.codigo_cotizacion || '...',
-    isDrawerOpen, otSeleccionada, abrirDrawerOT, cerrarDrawerOT, solicitarActualizacionOT, ejecutarActualizacionOT, modalConfirmacion, cerrarModalConfirmacion
+    isDrawerOpen, otSeleccionada, abrirDrawerOT, cerrarDrawerOT, solicitarActualizacionOT,
+    ejecutarActualizacionOT, actualizarEntregaDetalle, modalConfirmacion, cerrarModalConfirmacion
   };
 };

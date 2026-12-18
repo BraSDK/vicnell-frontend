@@ -30,7 +30,7 @@ const ListadoCotizaciones: React.FC = () => {
       
       {/* Encabezado */}
       <div>
-        <h2 className="text-2xl font-bold text-gray-900 tracking-tight">Historial de Cotizaciones</h2>
+        <h2 className="text-2xl font-bold text-gray-900 tracking-tight">Listado de Cotizaciones (Historial)</h2>
         <p className="text-gray-500 text-sm mt-0.5">
           Gestiona, aprueba y visualiza los PDFs de las cotizaciones emitidas a los clientes.
         </p>

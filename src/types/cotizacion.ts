@@ -47,9 +47,14 @@ export interface ItemUnificado {
 
 export interface CotizacionDetallePolimorfico {
   unique_id: string;
-  tipo_item: 'medida_material' | 'servicio';
+  tipo_item: 'medida_material' | 'servicio' | 'maquina';
   item_id: number;
   nombre_item: string;
+  formato?: string;
+  material?: string;
+  impresion?: string;
+  acabados?: string;
+  unidad_medida?: string;
   cantidad: number;
   costo_unitario: number;
   subtotal_costo: number;

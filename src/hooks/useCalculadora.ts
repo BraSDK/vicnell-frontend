@@ -2,6 +2,11 @@ import { useState, useMemo, useRef } from 'react';
 import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
 
+const calcularPiezas = (disponible: number, pieza: number, calle: number): number => {
+  if (disponible < pieza || pieza <= 0) return 0;
+  return Math.floor((disponible + calle) / (pieza + calle));
+};
+
 // Definimos exactamente los 3 parámetros que enviaremos al padre
 export const useCalculadora = (
   onGuardarCorte: (archivoPdf: File, metricas: any, parametrosBase: any) => void,
@@ -21,30 +26,70 @@ export const useCalculadora = (
     setParametros(prev => ({ ...prev, [name]: parseFloat(value) || 0 }));
   };
 
+  const seleccionarFormato = (
+    tipo: 'pliego' | 'corte',
+    nombreSeleccionado: string,
+    lista: Array<{ nombre: string; ancho: number; alto: number }>
+  ) => {
+    const encontrado = lista.find((f) => f.nombre === nombreSeleccionado);
+    if (!encontrado) return;
+
+    setParametros((prev) => ({
+      ...prev,
+      ...(tipo === 'pliego'
+        ? { pliegoAncho: encontrado.ancho, pliegoAlto: encontrado.alto }
+        : { corteAncho: encontrado.ancho, corteAlto: encontrado.alto }),
+    }));
+  };
+
   const calculoCorte = useMemo(() => {
     const { pliegoAncho, pliegoAlto, corteAncho, corteAlto, pinza, calle } = parametros;
     if (!pliegoAncho || !pliegoAlto || !corteAncho || !corteAlto) return null;
 
-    const altoUtil = pliegoAlto - pinza;
-    
-    // Normal
-    const colNormal = Math.floor(pliegoAncho / (corteAncho + calle));
-    const filNormal = Math.floor(altoUtil / (corteAlto + calle));
-    const totalNormal = colNormal * filNormal;
+    const altoUtil = Math.max(0, pliegoAlto - pinza);
+    const anchoUtil = pliegoAncho;
 
-    // Girado
-    const colGirado = Math.floor(pliegoAncho / (corteAlto + calle));
-    const filGirado = Math.floor(altoUtil / (corteAncho + calle));
-    const totalGirado = colGirado * filGirado;
+    const evaluarAcomodo = (w1: number, h1: number, w2: number, h2: number, esGirado: boolean) => {
+      const cols1 = calcularPiezas(anchoUtil, w1, calle);
+      const rows1 = calcularPiezas(altoUtil, h1, calle);
+      const cantPrincipal = cols1 * rows1;
 
-    const esGirado = totalGirado > totalNormal;
-    
-    return {
-      total: esGirado ? totalGirado : totalNormal,
-      corteUsadoAncho: esGirado ? corteAlto : corteAncho,
-      corteUsadoAlto: esGirado ? corteAncho : corteAlto,
-      esGirado
+      const usadoAncho1 = cols1 > 0 ? cols1 * w1 + (cols1 - 1) * calle : 0;
+      const usadoAlto1 = rows1 > 0 ? rows1 * h1 + (rows1 - 1) * calle : 0;
+
+      // Sobrante inferior (para acomodar piezas en sentido contrario/horizontal)
+      const altoLibreAbajo = altoUtil - usadoAlto1 - (rows1 > 0 ? calle : 0);
+      const colsAbajo = calcularPiezas(anchoUtil, w2, calle);
+      const rowsAbajo = calcularPiezas(altoLibreAbajo, h2, calle);
+      const cantAbajo = colsAbajo * rowsAbajo;
+
+      // Sobrante lateral derecho
+      const anchoLibreDerecha = anchoUtil - usadoAncho1 - (cols1 > 0 ? calle : 0);
+      const colsDerecha = calcularPiezas(anchoLibreDerecha, w2, calle);
+      const rowsDerecha = calcularPiezas(altoUtil, h2, calle);
+      const cantDerecha = colsDerecha * rowsDerecha;
+
+      const usarAbajo = cantAbajo >= cantDerecha;
+      const extra = usarAbajo
+        ? { ubicacion: 'abajo' as const, cols: colsAbajo, rows: rowsAbajo, ancho: w2, alto: h2, cantidad: cantAbajo }
+        : { ubicacion: 'derecha' as const, cols: colsDerecha, rows: rowsDerecha, ancho: w2, alto: h2, cantidad: cantDerecha };
+
+      return {
+        // Mantenemos exactamente las mismas propiedades que ya usabas
+        total: cantPrincipal + extra.cantidad,
+        corteUsadoAncho: w1,
+        corteUsadoAlto: h1,
+        esGirado,
+        // Nuevos bloques para dibujar en CalculadoraLienzo
+        principal: { cols: cols1, rows: rows1, ancho: w1, alto: h1, cantidad: cantPrincipal },
+        extra,
+      };
     };
+
+    const opcionNormal = evaluarAcomodo(corteAncho, corteAlto, corteAlto, corteAncho, false);
+    const opcionGirado = evaluarAcomodo(corteAlto, corteAncho, corteAncho, corteAlto, true);
+
+    return opcionGirado.total > opcionNormal.total ? opcionGirado : opcionNormal;
   }, [parametros]);
 
   const generarYEnviarPDF = async () => {
@@ -91,6 +136,7 @@ export const useCalculadora = (
     parametros,
     handleInputChange,
     calculoCorte,
-    generarYEnviarPDF
+    generarYEnviarPDF,
+    seleccionarFormato
   };
 };

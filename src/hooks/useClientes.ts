@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { ClienteService } from '../services/clienteService';
 import type { Cliente } from '../types/cliente';
+import { soloDigitos, validarRuc, validarTelefonoPeru } from '../utils/validacionesInput';
 
 // Definimos la estructura del modal para tener autocompletado y evitar errores
 interface ModalConfigState {
@@ -23,7 +24,10 @@ export const useClientes = () => {
     nombre_contacto: '',
     correo: '',
     telefono: '',
-    direccion: ''
+    direccion: '',
+    margen_1: null,
+    margen_2: null,
+    margen_3: null,
   };
 
   const [modalConfig, setModalConfig] = useState<ModalConfigState>({
@@ -59,18 +63,52 @@ export const useClientes = () => {
   }, []);
 
   // Manejar el cambio de texto en los inputs del formulario
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
+  const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+      const { name, value } = e.target;
+  
+      if (name === 'ruc') {
+        setFormData((prev: any) => ({ ...prev, ruc: soloDigitos(value, 11) }));
+        return;
+      }
+  
+      if (name === 'telefono') {
+        setFormData((prev: any) => ({ ...prev, telefono: soloDigitos(value, 9) }));
+        return;
+      }
+  
+      setFormData((prev: any) => ({ ...prev, [name]: value }));
+    }, []);
 
   // Enviar el nuevo cliente al backend
   const guardarCliente = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    const normalizarMargen = (valor: unknown): number | null => {
+      if (valor === '' || valor === null || valor === undefined) return null;
+      const num = Number(valor);
+      return Number.isNaN(num) ? null : num;
+    };
+
+    const payload: Cliente = {
+      ...formData,
+      margen_1: normalizarMargen(formData.margen_1),
+      margen_2: normalizarMargen(formData.margen_2),
+      margen_3: normalizarMargen(formData.margen_3),
+    };
+
+    if (!validarTelefonoPeru(formData.telefono)) {
+          setModalConfig({
+            isOpen: true,
+            titulo: 'Teléfono inválido',
+            mensaje: 'El teléfono debe tener 9 dígitos y empezar con 9.',
+            tipo: 'error',
+          });
+          return false;
+        }
+
     try {
       if (formData.id) {
-        // Si hay ID, es una edición (PUT)
-        await ClienteService.actualizar(formData.id, formData);
+        await ClienteService.actualizar(formData.id, payload);
         setModalConfig({
           isOpen: true,
           titulo: "¡Actualizado!",
@@ -78,23 +116,19 @@ export const useClientes = () => {
           tipo: "success",
         });
       } else {
-        // Si no hay ID, es un registro nuevo (POST)
-        await ClienteService.crear(formData);
+        await ClienteService.crear(payload);
         setModalConfig({
           isOpen: true,
           titulo: "¡Registrado!",
           mensaje: "El cliente ha sido guardado correctamente.",
           tipo: "success",
         });
-
       }
 
-      await obtenerClientes(); // Refrescamos la tabla
-      // Reseteamos el formulario
+      await obtenerClientes();
       setFormData(estadoInicialForm);
     } catch (error) {
       console.error("Error al guardar cliente:", error);
-
       setModalConfig({
         isOpen: true,
         titulo: "Error",

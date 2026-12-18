@@ -139,6 +139,73 @@ const DrawerCliente: React.FC<Props> = ({
                 className="w-full px-3 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 transition"
               />
             </div>
+
+            {/* Márgenes de Ganancia Personalizados (Opcional) */}
+            <div className="pt-3 border-t border-gray-100">
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  Márgenes Personalizados (%)
+                </label>
+                <span className="text-[11px] text-gray-400">Opcional</span>
+              </div>
+              <p className="text-[11px] text-gray-500 mb-3">
+                Si los dejas vacíos, se aplicarán los márgenes generales (33%, 38%, 43%).
+              </p>
+
+              <div className="grid grid-cols-3 gap-2.5">
+                <div>
+                  <label className="block text-[11px] font-medium text-blue-700 mb-1">
+                    Escala 1 (%)
+                  </label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    max="99.99"
+                    name="margen_1"
+                    value={formData.margen_1 ?? ''}
+                    onChange={handleInputChange}
+                    placeholder="33"
+                    className="w-full px-2.5 py-2 text-sm font-mono bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 transition"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-medium text-emerald-700 mb-1">
+                    Escala 2 (%)
+                  </label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    max="99.99"
+                    name="margen_2"
+                    value={formData.margen_2 ?? ''}
+                    onChange={handleInputChange}
+                    placeholder="38"
+                    className="w-full px-2.5 py-2 text-sm font-mono bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 transition"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-medium text-purple-700 mb-1">
+                    Escala 3 (%)
+                  </label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    max="99.99"
+                    name="margen_3"
+                    value={formData.margen_3 ?? ''}
+                    onChange={handleInputChange}
+                    placeholder="43"
+                    className="w-full px-2.5 py-2 text-sm font-mono bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 transition"
+                  />
+                </div>
+              </div>
+            </div>
+
           </form>
 
           {/* Pie del Drawer (Acciones) */}

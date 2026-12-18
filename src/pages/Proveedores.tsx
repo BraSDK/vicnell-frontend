@@ -24,8 +24,10 @@ const Proveedores: React.FC = () => {
   };
 
   const handleCreateProveedor = async (e: React.FormEvent) => {
-    await guardarProveedor(e);
-    setIsDrawerOpen(false);
+    const exito = await guardarProveedor(e);
+    if (exito) {
+      setIsDrawerOpen(false);
+    }
   };
 
   return (

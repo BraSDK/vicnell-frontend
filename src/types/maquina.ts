@@ -1,5 +1,12 @@
 import type { Proveedor } from './proveedor';
 
+export interface MaquinaPlaca {
+  id?: number;
+  maquina_id?: number;
+  tipo: string;
+  costo: number;
+}
+
 export interface Maquina {
   id?: number;
   proveedor_id: number;
@@ -8,6 +15,6 @@ export interface Maquina {
   formato_max_alto: number;
   costo_por_millar: number;
   requiere_placas: boolean;
-  costo_por_placa: number;
+  placas?: MaquinaPlaca[];
   proveedor?: Proveedor;
 }
