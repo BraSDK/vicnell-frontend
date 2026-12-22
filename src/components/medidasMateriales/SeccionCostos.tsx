@@ -72,12 +72,25 @@ const SeccionCostos: React.FC<Props> = ({ formData, maquinas, onChange }) => {
                 S/. {Number(maquinaSeleccionada.costo_por_millar).toFixed(2)} <span className="text-slate-400 font-normal">/ millar</span>
               </span>
             </div>
-            <div className="flex justify-between items-center text-xs border-t border-slate-200 pt-2">
+            <div className="flex justify-between items-start gap-2 text-xs border-t border-slate-200 pt-2">
               <span className="text-slate-500 font-medium">Uso de Placas CTP:</span>
               {Number(maquinaSeleccionada.requiere_placas) === 1 || maquinaSeleccionada.requiere_placas === true ? (
-                <span className="text-blue-700 font-bold bg-blue-100 px-2 py-0.5 rounded">
-                  Sí (S/. {Number(maquinaSeleccionada.costo_por_placa).toFixed(2)})
-                </span>
+                <div className="flex flex-col items-end gap-1">
+                  {maquinaSeleccionada.placas && maquinaSeleccionada.placas.length > 0 ? (
+                    maquinaSeleccionada.placas.map((placa, idx) => (
+                      <span
+                        key={placa.id ?? idx}
+                        className="text-blue-700 font-bold bg-blue-100 px-2 py-0.5 rounded font-mono"
+                      >
+                        {placa.tipo}: S/. {Number(placa.costo).toFixed(2)}
+                      </span>
+                    ))
+                  ) : (
+                    <span className="text-blue-700 font-bold bg-blue-100 px-2 py-0.5 rounded">
+                      Sí (sin placas configuradas)
+                    </span>
+                  )}
+                </div>
               ) : (
                 <span className="text-slate-600 font-bold bg-slate-200 px-2 py-0.5 rounded">
                   No requiere
@@ -88,7 +101,7 @@ const SeccionCostos: React.FC<Props> = ({ formData, maquinas, onChange }) => {
         )}
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3">    
         <div>
           <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">Unidad Medida *</label>
           <input type="text" name="unidad_medida" value={formData.unidad_medida || ''} onChange={onChange} required placeholder="Ej: Millar" className="w-full px-3 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600" />
