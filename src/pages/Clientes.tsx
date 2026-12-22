@@ -27,8 +27,10 @@ const Clientes: React.FC = () => {
 
     // Envolvemos la función de guardado para cerrar el Drawer automáticamente tras el éxito
     const handleCreateCliente = async (e: React.FormEvent) => {
-      await guardarCliente(e);
-      setIsDrawerOpen(false);
+      const exito = await guardarCliente(e);
+      if (exito){
+        setIsDrawerOpen(false);
+      }
     };
 
     return (

@@ -83,6 +83,27 @@ export const useClientes = () => {
   const guardarCliente = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    // Advertencia de RUC (11 dígitos)
+    if (!validarRuc(formData.ruc)) {
+      setModalConfig({
+        isOpen: true,
+        titulo: 'RUC incompleto',
+        mensaje: 'Debes ingresar exactamente 11 dígitos en el número de RUC.',
+        tipo: 'error',
+      });
+      return false;
+    }
+
+    if (!validarTelefonoPeru(formData.telefono)) {
+      setModalConfig({
+        isOpen: true,
+        titulo: 'Teléfono inválido',
+        mensaje: 'El teléfono debe tener 9 dígitos y empezar con 9.',
+        tipo: 'error',
+      });
+      return false;
+    }
+
     const normalizarMargen = (valor: unknown): number | null => {
       if (valor === '' || valor === null || valor === undefined) return null;
       const num = Number(valor);
@@ -95,16 +116,6 @@ export const useClientes = () => {
       margen_2: normalizarMargen(formData.margen_2),
       margen_3: normalizarMargen(formData.margen_3),
     };
-
-    if (!validarTelefonoPeru(formData.telefono)) {
-          setModalConfig({
-            isOpen: true,
-            titulo: 'Teléfono inválido',
-            mensaje: 'El teléfono debe tener 9 dígitos y empezar con 9.',
-            tipo: 'error',
-          });
-          return false;
-        }
 
     try {
       if (formData.id) {
