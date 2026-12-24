@@ -15,3 +15,16 @@ export const validarRuc = (ruc: string): boolean => {
 export const validarTelefonoPeru = (telefono: string): boolean => {
   return !telefono || /^9\d{8}$/.test(telefono);
 };
+
+export const existeRucDuplicado = (
+  ruc: string,
+  registros: { id?: number; ruc?: string }[],
+  idActual?: number
+): boolean => {
+  const rucLimpio = ruc?.trim();
+  if (!rucLimpio) return false;
+
+  return registros.some(
+    (item) => item.ruc?.trim() === rucLimpio && item.id !== idActual
+  );
+};

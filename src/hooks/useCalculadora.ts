@@ -7,6 +7,17 @@ const calcularPiezas = (disponible: number, pieza: number, calle: number): numbe
   return Math.floor((disponible + calle) / (pieza + calle));
 };
 
+export interface FormatoSeleccionable {
+  id?: number;
+  nombre: string;
+  ancho: number;
+  alto: number;
+  material_id?: number | null;
+  proveedor_id?: number | null;
+}
+
+const getKey = (f: FormatoSeleccionable) => (f.id ? `custom-${f.id}` : `std-${f.nombre}`);
+
 // Definimos exactamente los 3 parámetros que enviaremos al padre
 export const useCalculadora = (
   onGuardarCorte: (archivoPdf: File, metricas: any, parametrosBase: any) => void,
@@ -19,26 +30,56 @@ export const useCalculadora = (
     pliegoAncho: 70, pliegoAlto: 100,
     corteAncho: 21, corteAlto: 29.7,
     pinza: 1.5, calle: 0.3,
+    pliegoKey: '',
+    corteKey: '',
+    material_id: null as number | null,
+    proveedor_id: null as number | null,
   });
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setParametros(prev => ({ ...prev, [name]: parseFloat(value) || 0 }));
+    setParametros((prev) => ({
+      ...prev,
+      [name]: parseFloat(value) || 0,
+      // Si edita dimensiones a mano, limpiamos la selección del select correspondiente
+      ...(name === 'pliegoAncho' || name === 'pliegoAlto' ? { pliegoKey: '' } : {}),
+      ...(name === 'corteAncho' || name === 'corteAlto' ? { corteKey: '' } : {}),
+    }));
   };
 
   const seleccionarFormato = (
     tipo: 'pliego' | 'corte',
-    nombreSeleccionado: string,
-    lista: Array<{ nombre: string; ancho: number; alto: number }>
+    keySeleccionada: string,
+    lista: FormatoSeleccionable[]
   ) => {
-    const encontrado = lista.find((f) => f.nombre === nombreSeleccionado);
+    if (!keySeleccionada) {
+      setParametros((prev) => ({
+        ...prev,
+        ...(tipo === 'pliego' ? { pliegoKey: '' } : { corteKey: '' }),
+      }));
+      return;
+    }
+
+    const encontrado = lista.find((f) => getKey(f) === keySeleccionada);
     if (!encontrado) return;
+    console.log('Formato encontrado:', encontrado);
 
     setParametros((prev) => ({
       ...prev,
       ...(tipo === 'pliego'
-        ? { pliegoAncho: encontrado.ancho, pliegoAlto: encontrado.alto }
-        : { corteAncho: encontrado.ancho, corteAlto: encontrado.alto }),
+        ? {
+            pliegoAncho: encontrado.ancho,
+            pliegoAlto: encontrado.alto,
+            pliegoKey: keySeleccionada,
+          }
+        : {
+            corteAncho: encontrado.ancho,
+            corteAlto: encontrado.alto,
+            corteKey: keySeleccionada,
+          }),
+      // Si el formato personalizado trae material/proveedor, los guardamos para autocompletar
+      ...(encontrado.material_id ? { material_id: Number(encontrado.material_id) } : {}),
+      ...(encontrado.proveedor_id ? { proveedor_id: Number(encontrado.proveedor_id) } : {}),
     }));
   };
 
@@ -119,6 +160,8 @@ export const useCalculadora = (
       const pdfBlob = pdf.output('blob');
       const file = new File([pdfBlob], `plano_corte_${parametros.corteAncho}x${parametros.corteAlto}.pdf`, { type: 'application/pdf' });
         
+      console.log('Enviando a onGuardarCorte:', parametros);
+
       onGuardarCorte(file, calculoCorte, parametros);
       onClose();
       

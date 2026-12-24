@@ -47,7 +47,6 @@ const TablaMedidas: React.FC<Props> = ({ medidas, loading, onEditar, onEliminar,
               <th className="p-4">Material</th>
               <th className="p-4">Proveedor</th>
               <th className="p-4">Dimensiones / Unidad</th>
-              <th className="p-4 text-right">Costo Base (S/.)</th>
               <th className="p-4 text-center">Acciones</th>
             </tr>
           </thead>
@@ -64,7 +63,7 @@ const TablaMedidas: React.FC<Props> = ({ medidas, loading, onEditar, onEliminar,
                     <span className="font-medium text-gray-800">
                       {medida.ancho_cm} x {medida.alto_cm} cm
                     </span>
-                    <span className="text-gray-500">({medida.unidad_medida})</span>
+                    
                     
                     {/* Pequeño indicador de que existe el archivo (opcional ya que ahora hay botón) */}
                     {medida.pdf_corte_base && (
@@ -73,9 +72,6 @@ const TablaMedidas: React.FC<Props> = ({ medidas, loading, onEditar, onEliminar,
                       </span>
                     )}
                   </div>
-                </td>
-                <td className="p-4 font-mono font-bold text-gray-900 text-right">
-                  {Number(medida.costo_base).toFixed(2)}
                 </td>
                 <td className="p-4 flex justify-center gap-2 mt-2">
                   

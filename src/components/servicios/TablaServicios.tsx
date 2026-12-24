@@ -38,8 +38,6 @@ const TablaServicios: React.FC<Props> = ({ servicios, loading, onEditar, onElimi
             <tr className="bg-gray-50 border-b border-gray-200 text-xs font-semibold uppercase text-gray-500 tracking-wider">
               <th className="p-4">Servicio</th>
               <th className="p-4">Proveedor</th>
-              <th className="p-4">Unidad Medida</th>
-              <th className="p-4 text-right">Costo Base (S/.)</th>
               <th className="p-4 text-center">Acciones</th>
             </tr>
           </thead>
@@ -48,10 +46,6 @@ const TablaServicios: React.FC<Props> = ({ servicios, loading, onEditar, onElimi
               <tr key={servicio.id} className="table-row transition hover:bg-gray-50">
                 <td className="p-4 font-semibold text-gray-900">{servicio.nombre}</td>
                 <td className="p-4 text-gray-600">{servicio.proveedor?.razon_social}</td>
-                <td className="p-4 text-gray-500">{servicio.unidad_medida}</td>
-                <td className="p-4 font-mono font-bold text-gray-900 text-right">
-                  {Number(servicio.costo_base).toFixed(2)}
-                </td>
                 <td className="p-4 flex justify-center gap-2">
                   <button 
                     onClick={() => onEditar(servicio)}

@@ -23,7 +23,7 @@ export const useMedidasMateriales = () => {
   const [loading, setLoading] = useState<boolean>(true);
 
   const estadoInicialForm: Partial<MedidaMaterial> = { 
-    material_id: 0, proveedor_id: 0, ancho_cm: 0, alto_cm: 0, maquina_id: null, unidad_medida: '', pdf_corte_base: null 
+    material_id: 0, proveedor_id: 0, ancho_cm: 0, alto_cm: 0, maquina_id: null, pdf_corte_base: null 
   };
   const [formData, setFormData] = useState<Partial<MedidaMaterial>>(estadoInicialForm);
 
@@ -39,7 +39,7 @@ export const useMedidasMateriales = () => {
       const [dataMedidas, dataMateriales, dataProveedores, dataMaquinas] = await Promise.all([
         MedidaMaterialService.obtenerTodos(),
         MaterialService.obtenerTodos(),
-        ProveedorService.obtenerTodos(),
+        ProveedorService.obtenerTodos('material'),
         MaquinaService.obtenerTodas()
       ]);
       setMedidas(dataMedidas);
@@ -72,8 +72,6 @@ export const useMedidasMateriales = () => {
       payload.append('proveedor_id', String(formData.proveedor_id));
       payload.append('ancho_cm', String(formData.ancho_cm));
       payload.append('alto_cm', String(formData.alto_cm));
-      payload.append('unidad_medida', String(formData.unidad_medida));
-      payload.append('costo_base', String(formData.costo_base));
 
       if (formData.maquina_id) {
         payload.append('maquina_id', String(formData.maquina_id));
@@ -115,6 +113,23 @@ export const useMedidasMateriales = () => {
         onConfirm: () => ejecutarEliminacion(id) // Si da click en eliminar, ejecuta la API
       });
     };
+
+
+    const aplicarDesdeCalculadora = (datos: {
+      ancho_cm: number;
+      alto_cm: number;
+      material_id?: number | null;
+      proveedor_id?: number | null;
+    }) => {
+      setFormData((prev) => ({
+        ...prev,
+        ancho_cm: datos.ancho_cm,
+        alto_cm: datos.alto_cm,
+        // Solo sobrescribe si la medida personalizada trae esos IDs vinculados
+        ...(datos.material_id ? { material_id: Number(datos.material_id) } : {}),
+        ...(datos.proveedor_id ? { proveedor_id: Number(datos.proveedor_id) } : {}),
+      }));
+    };
   
     // 2. Ejecuta la petición a la API
     const ejecutarEliminacion = async (id: number) => {
@@ -142,7 +157,7 @@ export const useMedidasMateriales = () => {
 
   return {
     medidas, materiales, proveedores, maquinas, loading, formData, setFormData, estadoInicialForm,
-    modalConfig, setModalConfig, cerrarModal,
+    modalConfig, setModalConfig, cerrarModal, aplicarDesdeCalculadora,
     handleInputChange, guardarMedida, confirmarEliminacion
   };
 };

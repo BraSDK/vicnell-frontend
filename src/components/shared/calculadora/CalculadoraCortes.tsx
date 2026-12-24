@@ -18,7 +18,13 @@ const CalculadoraCortes: React.FC<Props> = ({ isOpen, onClose, onGuardarCorte })
     lienzoRef, isExporting, parametros, handleInputChange, seleccionarFormato, calculoCorte, generarYEnviarPDF 
   } = useCalculadora(onGuardarCorte, onClose);
 
-  const { todosPliegos, todosCortes } = useFormatosCorte();
+  const { todosPliegos, todosCortes, cargarFormatos } = useFormatosCorte();
+
+    React.useEffect(() => {
+    if (isOpen) {
+      cargarFormatos();
+    }
+  }, [isOpen, cargarFormatos]);
 
   const FACTOR_ESCALA = 4; 
 

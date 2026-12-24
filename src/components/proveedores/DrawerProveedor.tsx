@@ -5,7 +5,7 @@ interface Props {
   isOpen: boolean;
   onClose: () => void;
   formData: any;
-  handleInputChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  handleInputChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void;
   onSubmit: (e: React.FormEvent) => void;
 }
 
@@ -34,7 +34,9 @@ const DrawerProveedor: React.FC<Props> = ({
           {/* Cabecera */}
           <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
             <div>
-              <h3 className="text-lg font-bold text-gray-900">Registrar Nuevo Proveedor</h3>
+              <h3 className="text-lg font-bold text-gray-900">
+                {formData.id ? 'Editar Proveedor' : 'Registrar Nuevo Proveedor'}
+              </h3>
               <p className="text-xs text-gray-500 mt-0.5">Datos fiscales y contacto para abasto e insumos</p>
             </div>
             <button
@@ -78,6 +80,23 @@ const DrawerProveedor: React.FC<Props> = ({
                 placeholder="20987654321"
                 className="w-full px-3.5 py-2.5 text-sm font-mono bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 transition"
               />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+                Tipo de Proveedor *
+              </label>
+              <select
+                name="tipo_proveedor"
+                value={formData.tipo_proveedor || 'ambos'}
+                onChange={handleInputChange}
+                required
+                className="w-full px-3.5 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 transition"
+              >
+                <option value="material">Materiales / Insumos</option>
+                <option value="impresion">Impresión / Máquinas</option>
+                <option value="ambos">Ambos (Materiales e Impresión)</option>
+              </select>
             </div>
 
             <div>

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { Calculator, List, Layers, Box, Ruler, Building2, Briefcase, Printer } from 'lucide-react';
+import { Calculator, List, Layers, Box, Ruler, Scissors, Building2, Briefcase, Printer } from 'lucide-react';
 
 interface SidebarProps {
   collapsed: boolean;
@@ -19,9 +19,11 @@ const Sidebar: React.FC<SidebarProps> = ({
   
   // Estado para controlar qué acordeones están abiertos
   // Por defecto abrimos "Gestión de Materiales" si estamos en alguna de sus rutas
-  const [menusAbiertos, setMenusAbiertos] = useState<Record<string, boolean>>({
-    'Gestión de Materiales': location.pathname.includes('materiales')
-  });
+const [menusAbiertos, setMenusAbiertos] = useState<Record<string, boolean>>({
+  'Gestión de Materiales':
+    location.pathname.includes('materiales') ||
+    location.pathname.includes('medidas-personalizadas')
+});
 
   const toggleSubMenu = (label: string) => {
     // Si el sidebar está colapsado y hacen clic en el icono, lo expandimos automáticamente
@@ -62,6 +64,7 @@ const Sidebar: React.FC<SidebarProps> = ({
         { to: '/tipos-materiales', label: 'Tipos (Categorías)', icon: <Layers size={18} /> },
         { to: '/materiales', label: 'Materiales Base', icon: <Box size={18} /> },
         { to: '/medidas-materiales', label: 'Medidas y Costos', icon: <Ruler size={18} /> },
+        { to: '/medidas-personalizadas', label: 'Medidas Personalizadas', icon: <Scissors size={18} /> },
       ]
     },
     {

@@ -5,17 +5,36 @@ interface Props {
   pliegos: any[];
   cortes: any[];
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  onSelectFormato: (tipo: 'pliego' | 'corte', nombre: string, lista: any[]) => void;
+  onSelectFormato: (tipo: 'pliego' | 'corte', keySeleccionada: string, lista: any[]) => void;
   onClose: () => void;
 }
 
+const getKey = (f: any) => (f.id ? `custom-${f.id}` : `std-${f.nombre}`);
+
 const CalculadoraControles: React.FC<Props> = ({ parametros, pliegos, cortes, onSelectFormato, onChange, onClose }) => {
 
-  const pliegoActual =
-    pliegos.find((p) => p.ancho === parametros.pliegoAncho && p.alto === parametros.pliegoAlto)?.nombre || '';
-  const corteActual =
-    cortes.find((c) => c.ancho === parametros.corteAncho && c.alto === parametros.corteAlto)?.nombre || '';
+const pliegoActual =
+    parametros.pliegoKey ||
+    (() => {
+      const match = pliegos.find(
+        (p) =>
+          Number(p.ancho) === Number(parametros.pliegoAncho) &&
+          Number(p.alto) === Number(parametros.pliegoAlto)
+      );
+      return match ? getKey(match) : '';
+    })();
 
+  const corteActual =
+    parametros.corteKey ||
+    (() => {
+      const match = cortes.find(
+        (c) =>
+          Number(c.ancho) === Number(parametros.corteAncho) &&
+          Number(c.alto) === Number(parametros.corteAlto)
+      );
+      return match ? getKey(match) : '';
+    })();
+  
   return (
     <div className="w-80 bg-gray-50 border-r border-gray-200 p-6 flex flex-col h-full overflow-y-auto">
       <h2 className="text-xl font-bold text-gray-900 mb-1">Calculadora de Cortes</h2>
@@ -31,9 +50,10 @@ const CalculadoraControles: React.FC<Props> = ({ parametros, pliegos, cortes, on
             className="w-full px-3 py-2 text-xs font-medium bg-white border border-gray-200 rounded-lg text-gray-700 focus:ring-2 focus:ring-blue-500"
           >
             <option value="">Medidas personalizadas...</option>
-            {pliegos.map((p, idx) => (
-              <option key={p.id || `p-${idx}`} value={p.nombre}>
+            {pliegos.map((p) => (
+              <option key={getKey(p)} value={getKey(p)}>
                 {p.nombre} ({p.ancho} × {p.alto})
+                {p.material?.nombre ? ` — ${p.material.nombre}` : ''}
               </option>
             ))}
           </select>
@@ -58,9 +78,10 @@ const CalculadoraControles: React.FC<Props> = ({ parametros, pliegos, cortes, on
             className="w-full px-3 py-2 text-xs font-medium bg-white border border-gray-200 rounded-lg text-gray-700 focus:ring-2 focus:ring-emerald-500"
           >
             <option value="">Medidas personalizadas...</option>
-            {cortes.map((c, idx) => (
-              <option key={c.id || `c-${idx}`} value={c.nombre}>
+            {cortes.map((c) => (
+              <option key={getKey(c)} value={getKey(c)}>
                 {c.nombre} ({c.ancho} × {c.alto})
+                {c.material?.nombre ? ` — ${c.material.nombre}` : ''}
               </option>
             ))}
           </select>

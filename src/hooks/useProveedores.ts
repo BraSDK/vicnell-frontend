@@ -1,29 +1,31 @@
 import { useState, useEffect, useCallback } from 'react';
 import { ProveedorService } from '../services/proveedorService';
-import { soloDigitos, validarRuc, validarTelefonoPeru } from '../utils/validacionesInput';
+import type { Proveedor } from '../types/proveedor';
+import { soloDigitos, validarRuc, validarTelefonoPeru, existeRucDuplicado } from '../utils/validacionesInput';
 interface ModalConfigState {
   isOpen: boolean;
   titulo: string;
   mensaje: string;
-  tipo: "success" | "error";
+  tipo: "success" | "error" | "warning";
   onConfirm?: () => void;
   textoBoton?: string;
 }
 
 export const useProveedores = () => {
-  const [proveedores, setProveedores] = useState<any[]>([]);
+  const [proveedores, setProveedores] = useState<Proveedor[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
 
-  const estadoInicial = {
+  const estadoInicial: Proveedor = {
     razon_social: '',
     ruc: '',
     nombre_contacto: '',
     correo: '',
     telefono: '',
-    dias_promedio_entrega: 1
+    dias_promedio_entrega: 1,
+    tipo_proveedor: 'ambos',
   };
   
-  const [formData, setFormData] = useState<any>(estadoInicial);
+  const [formData, setFormData] = useState<Proveedor>(estadoInicial);
 
   const [modalConfig, setModalConfig] = useState<ModalConfigState>({
     isOpen: false,
@@ -51,7 +53,8 @@ export const useProveedores = () => {
     cargarProveedores();
   }, [cargarProveedores]);
 
-  const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleInputChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
 
     if (name === 'ruc') {
@@ -75,17 +78,27 @@ export const useProveedores = () => {
         isOpen: true,
         titulo: 'RUC inválido',
         mensaje: 'El número de RUC debe tener exactamente 11 dígitos.',
-        tipo: 'error',
+        tipo: 'warning',
       });
       return false;
     }
 
-    if (!validarTelefonoPeru(formData.telefono)) {
+    if (existeRucDuplicado(formData.ruc, proveedores, formData.id)) {
+      setModalConfig({
+        isOpen: true,
+        titulo: 'RUC ya registrado',
+        mensaje: `El RUC ${formData.ruc.trim()} ya pertenece a otro proveedor.`,
+        tipo: 'warning',
+      });
+      return false;
+    }
+
+    if (!validarTelefonoPeru(formData.telefono ?? '')) {
       setModalConfig({
         isOpen: true,
         titulo: 'Teléfono inválido',
         mensaje: 'El teléfono debe tener 9 dígitos y empezar con 9.',
-        tipo: 'error',
+        tipo: 'warning',
       });
       return false;
     }

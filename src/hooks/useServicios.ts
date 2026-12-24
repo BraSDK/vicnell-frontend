@@ -19,7 +19,7 @@ export const useServicios = () => {
   const [loading, setLoading] = useState<boolean>(true);
 
   const estadoInicialForm: Servicio = { 
-    proveedor_id: 0, nombre: '', unidad_medida: '', costo_base: '' 
+    proveedor_id: 0, nombre: ''
   };
   const [formData, setFormData] = useState<Servicio>(estadoInicialForm);
 
@@ -34,7 +34,7 @@ export const useServicios = () => {
       setLoading(true);
       const [dataServicios, dataProveedores] = await Promise.all([
         ServicioService.obtenerTodos(),
-        ProveedorService.obtenerTodos()
+        ProveedorService.obtenerTodos('impresion')
       ]);
       setServicios(dataServicios);
       setProveedores(dataProveedores);

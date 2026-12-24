@@ -60,7 +60,9 @@ const MedidasMateriales: React.FC = () => {
       ...prev,
       ancho_cm: parametrosBase.pliegoAncho, // Autocompletamos con lo que usó en la calculadora
       alto_cm: parametrosBase.pliegoAlto,
-      pdf_corte_base: archivoPdf // Guardamos el archivo binario en el estado del formulario
+      pdf_corte_base: archivoPdf,
+      ...(parametrosBase.material_id ? { material_id: Number(parametrosBase.material_id) } : {}),
+      ...(parametrosBase.proveedor_id ? { proveedor_id: Number(parametrosBase.proveedor_id) } : {}),
     }));
     setIsCalculadoraOpen(false);
   };

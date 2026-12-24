@@ -4,7 +4,7 @@ import { useMaquinas } from '../hooks/useMaquinas';
 import TablaMaquinas from '../components/maquinas/TablaMaquinas';
 import DrawerMaquina from '../components/maquinas/DrawerMaquina';
 import ModalConfirmacion from '../components/ui/ModalConfirmacion';
-import DrawerFormatosCorte from '../components/maquinas/DrawerFormatosCorte';
+import DrawerFormatosCorte from '../components/formatosCorte/DrawerFormatosCorte';
 import { useFormatosCorte } from '../hooks/useFormatosCorte';
 
 const Maquinas: React.FC = () => {
@@ -15,7 +15,6 @@ const Maquinas: React.FC = () => {
 
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [drawerFormatosOpen, setDrawerFormatosOpen] = useState(false);
-  const { formatos, crearFormato, eliminarFormato } = useFormatosCorte();
 
   const abrirParaCrear = () => {
     setFormData(estadoInicialForm);
@@ -49,14 +48,6 @@ const Maquinas: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={() => setDrawerFormatosOpen(true)}
-            className="px-4 py-2.5 text-sm font-semibold text-gray-700 bg-white border border-gray-300 rounded-xl hover:bg-gray-50 flex items-center gap-2 transition"
-          >
-            <Ruler size={18} className="text-blue-600" />
-            <span>Medidas Personalizadas</span>
-          </button>
 
           <button
             type="button"
@@ -86,14 +77,6 @@ const Maquinas: React.FC = () => {
         actualizarCostoPlaca={actualizarCostoPlaca}
         agregarPlacaPersonalizada={agregarPlacaPersonalizada}
         onSubmit={handleGuardar}
-      />
-
-      <DrawerFormatosCorte
-        isOpen={drawerFormatosOpen}
-        onClose={() => setDrawerFormatosOpen(false)}
-        formatos={formatos}
-        onCrear={crearFormato}
-        onEliminar={eliminarFormato}
       />
 
       <ModalConfirmacion 

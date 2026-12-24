@@ -49,6 +49,16 @@ export const useFormatosCorte = () => {
     return creado;
   };
 
+  const actualizarFormato = async (id: number, datos: Partial<FormatoCorte>) => {
+    const actualizado = await FormatoCorteService.actualizar(id, datos);
+    setFormatos((prev) =>
+      prev
+        .map((f) => (f.id === id ? actualizado : f))
+        .sort((a, b) => a.nombre.localeCompare(b.nombre))
+    );
+    return actualizado;
+  };
+
   const eliminarFormato = async (id: number) => {
     await FormatoCorteService.eliminar(id);
     setFormatos((prev) => prev.filter((f) => f.id !== id));
@@ -63,6 +73,7 @@ export const useFormatosCorte = () => {
     loading,
     cargarFormatos,
     crearFormato,
+    actualizarFormato,
     eliminarFormato,
   };
 };

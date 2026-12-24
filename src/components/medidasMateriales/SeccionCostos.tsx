@@ -100,17 +100,6 @@ const SeccionCostos: React.FC<Props> = ({ formData, maquinas, onChange }) => {
           </div>
         )}
       </div>
-
-      <div className="grid grid-cols-2 gap-3">    
-        <div>
-          <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">Unidad Medida *</label>
-          <input type="text" name="unidad_medida" value={formData.unidad_medida || ''} onChange={onChange} required placeholder="Ej: Millar" className="w-full px-3 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600" />
-        </div>
-        <div>
-          <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">Costo Base (S/.) *</label>
-          <input type="number" step="0.01" min="0" name="costo_base" value={formData.costo_base || ''} onChange={onChange} required placeholder="0.00" className="w-full px-3 py-2.5 text-sm font-mono bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600" />
-        </div>
-      </div>
     </div>
   );
 };

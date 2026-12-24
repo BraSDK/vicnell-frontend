@@ -41,7 +41,7 @@ const TablaMaquinas: React.FC<Props> = ({ maquinas, loading, onEditar, onElimina
   if (loading) {
     return (
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-12 text-center text-gray-500 animate-pulse">
-        Cargando directorio de clientes...
+        Cargando directorio de maquinas...
       </div>
     );
   }

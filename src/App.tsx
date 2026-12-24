@@ -19,6 +19,7 @@ import Cotizaciones from './pages/Cotizaciones';
 import ListadoCotizaciones from './pages/ListadoCotizaciones';
 import OrdenesTrabajo from './pages/OrdenesTrabajo';
 import DetalleOrdenTrabajo from './pages/DetalleOrdenTrabajo';
+import MedidasPersonalizadas from './pages/MedidasPersonalizadas';
 import Inventario from './pages/Inventario';
 
 
@@ -84,6 +85,7 @@ const App: React.FC = () => {
             <Route path="proveedores" element={<Proveedores />} />
             <Route path="servicios" element={<Servicios />} />
             <Route path="medidas-materiales" element={<MedidaMateriales />} />
+            <Route path="medidas-personalizadas" element={<MedidasPersonalizadas />} />
             <Route path="tipos-materiales" element={<TipoMateriales />} />
             <Route path="materiales" element={<Materiales />} />
             <Route path="maquinas" element={<Maquinas />} />
