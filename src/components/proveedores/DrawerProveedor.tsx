@@ -84,23 +84,6 @@ const DrawerProveedor: React.FC<Props> = ({
 
             <div>
               <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
-                Tipo de Proveedor *
-              </label>
-              <select
-                name="tipo_proveedor"
-                value={formData.tipo_proveedor || 'ambos'}
-                onChange={handleInputChange}
-                required
-                className="w-full px-3.5 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 transition"
-              >
-                <option value="material">Materiales / Insumos</option>
-                <option value="impresion">Impresión / Máquinas</option>
-                <option value="ambos">Ambos (Materiales e Impresión)</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
                 Nombre de Contacto Comercial
               </label>
               <input

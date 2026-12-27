@@ -9,6 +9,7 @@ export interface FormatoCortePrecio {
   unidad_medida: string;
   cantidad: number;
   precio: number;
+  precio_usd?: number | null;
 }
 
 export interface FormatoCorte {

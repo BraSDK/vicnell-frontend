@@ -45,7 +45,7 @@ const CalculadoraCortes: React.FC<Props> = ({ isOpen, onClose, onGuardarCorte })
         />
 
         {/* ÁREA DE VISUALIZACIÓN */}
-        <div className="flex-1 bg-gray-200/60 p-8 flex flex-col relative overflow-hidden">
+        <div className="flex-1 min-h-0 bg-gray-200/60 p-6 flex flex-col gap-4 overflow-hidden">
           
           <CalculadoraLienzo 
             ref={lienzoRef} 
@@ -55,14 +55,18 @@ const CalculadoraCortes: React.FC<Props> = ({ isOpen, onClose, onGuardarCorte })
           />
 
           {/* Resumen Footer */}
-          <div className="absolute bottom-6 left-8 right-8 bg-white/95 backdrop-blur-md border border-gray-200 p-5 rounded-xl shadow-xl flex justify-between items-center z-10">
+          <div className="shrink-0 bg-white/95 backdrop-blur-md border border-gray-200 p-5 rounded-xl shadow-xl flex justify-between items-center">
             <div>
               <p className="text-xs text-gray-500 font-bold uppercase tracking-wider mb-1">Rendimiento Óptimo</p>
               <p className="text-3xl font-black text-gray-900 leading-none">
                 {calculoCorte?.total || 0} 
                 <span className="text-sm font-semibold text-gray-500 ml-2 uppercase">Cortes por pliego</span>
               </p>
-              {calculoCorte?.esGirado && <span className="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold mt-1 inline-block">Cortes Girados (90°)</span>}
+              {calculoCorte?.esGirado && (
+                <span className="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold mt-1 inline-block">
+                  Cortes Girados (90°)
+                </span>
+              )}
             </div>
             
             <button 

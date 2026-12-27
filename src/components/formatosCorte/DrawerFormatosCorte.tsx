@@ -80,7 +80,7 @@ const DrawerFormatosCorte: React.FC<Props> = ({
   const actualizarPrecio = (
     index: number,
     campo: keyof FormatoCortePrecio,
-    valor: string | number
+    valor: string | number | null
   ) =>
     setPrecios((prev) =>
       prev.map((item, i) => (i === index ? { ...item, [campo]: valor } : item))
@@ -129,7 +129,9 @@ const DrawerFormatosCorte: React.FC<Props> = ({
                   {formatoEditar ? 'Editar Medida Personalizada' : 'Nueva Medida Personalizada'}
                 </h3>
                 <p className="text-xs text-gray-500">
-                  Dimensiones, proveedor, material y escalas de precio
+                  {tipo === 'pliego'
+                    ? 'Dimensiones, proveedor, material y escalas de precio'
+                    : 'Dimensiones de referencia para el tamaño final'}
                 </p>
               </div>
             </div>
@@ -164,12 +166,14 @@ const DrawerFormatosCorte: React.FC<Props> = ({
               materiales={materiales}
             />
 
+            {tipo === 'pliego' && (
             <SeccionPreciosFormato
               precios={precios}
               onAgregar={agregarPrecio}
               onEliminar={eliminarPrecio}
               onActualizar={actualizarPrecio}
             />
+            )}
           </form>
 
           <div className="p-4 border-t border-gray-100 bg-gray-50 flex justify-end gap-3">
